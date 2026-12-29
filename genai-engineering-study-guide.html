@@ -1980,6 +1980,154 @@ def guard(user_input: str) -&gt; str | None:
 <div class="ev-memory"><span class="ev-bulb" aria-hidden="true">💡</span><span class="ev-memory-title">Quick Memory Trick</span><div class="ev-memory-lines"><b>Types:</b> <span class="ev-letter" style="background:#16864e">C</span><span class="ev-letter" style="background:#176db7">R</span><span class="ev-letter" style="background:#653ab0">F</span><span class="ev-letter" style="background:#d48b08">C</span><span class="ev-letter" style="background:#cc3450">T</span><span class="ev-letter" style="background:#138d9a">T</span><span class="ev-letter" style="background:#cc3450">S</span><span class="ev-letter" style="background:#6639ae">P</span> → Correctness, Relevance, Faithfulness, Completeness, Retrieval, Tool/Agent, Safety, Performance<br><b>Metrics:</b> <span class="ev-letter" style="background:#16864e">A</span><span class="ev-letter" style="background:#176db7">P</span><span class="ev-letter" style="background:#653ab0">R</span><span class="ev-letter" style="background:#d48b08">F</span><span class="ev-letter" style="background:#cc3450">F</span><span class="ev-letter" style="background:#138d9a">L</span><span class="ev-letter" style="background:#6639ae">C</span> → Accuracy, Precision, Recall, F1 Score, Faithfulness, Latency, Cost</div></div>
 <p class="ev-note">Use classification metrics for labelled predictions, retrieval metrics for retrieved documents, faithfulness for evidence support, and latency/cost metrics for operational performance. For imbalanced datasets, do not rely on accuracy alone.</p>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
+</article><article class="card wide" data-card="" id="s08-metric-deep-dive">
+<div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div>
+<span class="chip purple">Detailed metric guide · concepts and Python</span>
+<h3>Evaluation metrics explained with practical Python code</h3>
+<p>This section expands the seven metrics from the infographic. Start with the classification confusion matrix, then learn each formula, when to use it, and how to calculate it. The examples use a small ticket-classification dataset; the same principles apply to spam detection, fraud alerts, intent classification and document retrieval.</p>
+<div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">FOUNDATION</span><strong>Confusion matrix — understand TP, FP, FN and TN first</strong><small>Compare each prediction with the known ground-truth label.</small></div></div><div class="rg-body">
+<div class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Example confusion matrix</strong><small>Positive class = “bug”; negative class = “not a bug”</small></div></div><div class="rg-panel-body"><table class="rg-table"><thead><tr><th>Actual \\ Predicted</th><th>Predicted: Bug</th><th>Predicted: Not bug</th></tr></thead><tbody><tr><th>Actually bug</th><td><b>TP = 8</b><br>Correctly detected bugs</td><td><b>FN = 2</b><br>Missed bugs</td></tr><tr><th>Actually not bug</th><td><b>FP = 1</b><br>False alarms</td><td><b>TN = 9</b><br>Correctly rejected non-bugs</td></tr></tbody></table></div></div>
+<div class="rg-panel-grid rg-cols-2">
+<section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>True Positive (TP)</strong></div></div><div class="rg-panel-body"><p>The model predicted positive, and the actual label is positive.</p><p><b>Example:</b> The system flags a ticket as a bug, and the engineering team confirms it is a real bug.</p><div class="rg-ok">Correct positive prediction.</div></div></section>
+<section class="rg-panel tone-rose"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>False Positive (FP)</strong></div></div><div class="rg-panel-body"><p>The model predicted positive, but the actual label is negative.</p><p><b>Example:</b> The system flags a ticket as a bug, but the issue is actually user error.</p><div class="rg-warn">False alarm — may waste investigation time.</div></div></section>
+<section class="rg-panel tone-amber"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>False Negative (FN)</strong></div></div><div class="rg-panel-body"><p>The model predicted negative, but the actual label is positive.</p><p><b>Example:</b> The system labels a genuine production defect as “not a bug”.</p><div class="rg-warn">Miss — potentially serious because a real issue is overlooked.</div></div></section>
+<section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>True Negative (TN)</strong></div></div><div class="rg-panel-body"><p>The model predicted negative, and the actual label is negative.</p><p><b>Example:</b> The system labels a normal how-to question as “not a bug”.</p><div class="rg-ok">Correct negative prediction.</div></div></section>
+</div>
+<div class="rg-note"><b>Memory rule:</b> “True” means the prediction was correct; “False” means it was wrong. “Positive” or “Negative” describes the class the model predicted. In this example, “bug” is the positive class.</div>
+</div></div>
+<h4>1. Accuracy</h4>
+<p><b>Meaning:</b> the proportion of all predictions that are correct. It counts both correctly predicted positives (TP) and correctly predicted negatives (TN).</p>
+<div class="simple"><b>Formula:</b> Accuracy = (TP + TN) / (TP + TN + FP + FN)<br><b>Example:</b> (8 + 9) / (8 + 9 + 1 + 2) = 17 / 20 = <b>85%</b>.</div>
+<p><b>When to use:</b> when classes are reasonably balanced and false positives and false negatives have similar impact. It can be misleading with imbalanced data; a model that always predicts the majority class can look accurate while missing the minority class.</p>
+<details class="code-examples" open><summary>Python code — calculate accuracy</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · accuracy</span><button class="copy">Copy code</button></div><pre><code>tp, fp, fn, tn = 8, 1, 2, 9  # counts from the example confusion matrix
+
+total = tp + fp + fn + tn
+accuracy = (tp + tn) / total if total else 0.0
+
+print(f"Accuracy: {accuracy:.1%}")  # 85.0% of all predictions were correct</code></pre></div></div></div></details>
+<h4>2. Precision</h4>
+<p><b>Meaning:</b> among everything the model predicted as positive, precision tells you what fraction was actually positive. It answers: “When the model raises an alert, how often is that alert correct?”</p>
+<div class="simple"><b>Formula:</b> Precision = TP / (TP + FP)<br><b>Example:</b> 8 / (8 + 1) = <b>88.9%</b>.</div>
+<p><b>When to use:</b> when false alarms are expensive. Examples include blocking legitimate customer transactions, flagging content for human review, or sending sales leads to a team. For search, precision@K measures how many of the top K retrieved results are relevant.</p>
+<details class="code-examples" open><summary>Python code — calculate precision</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · precision</span><button class="copy">Copy code</button></div><pre><code>tp, fp = 8, 1
+
+denominator = tp + fp
+precision = tp / denominator if denominator else 0.0
+
+print(f"Precision: {precision:.1%}")  # 88.9% of positive predictions were correct</code></pre></div></div></div></details>
+<h4>3. Recall (Sensitivity)</h4>
+<p><b>Meaning:</b> among all cases that truly belong to the positive class, recall tells you how many the model successfully found. It answers: “Of all the real bugs, how many did the model catch?”</p>
+<div class="simple"><b>Formula:</b> Recall = TP / (TP + FN)<br><b>Example:</b> 8 / (8 + 2) = <b>80%</b>.</div>
+<p><b>When to use:</b> when missing a real positive case is costly. Examples include detecting security incidents, identifying serious defects, or finding relevant documents that should not be missed. In retrieval, recall@K measures the share of all known relevant documents found in the top K results.</p>
+<details class="code-examples" open><summary>Python code — calculate recall</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · recall</span><button class="copy">Copy code</button></div><pre><code>tp, fn = 8, 2
+
+denominator = tp + fn
+recall = tp / denominator if denominator else 0.0
+
+print(f"Recall: {recall:.1%}")  # 80.0% of all actual bugs were found</code></pre></div></div></div></details>
+<h4>4. F1 Score</h4>
+<p><b>Meaning:</b> the harmonic mean of precision and recall. F1 becomes high only when both precision and recall are reasonably high; it penalizes a large imbalance between them.</p>
+<div class="simple"><b>Formula:</b> F1 = 2 × (Precision × Recall) / (Precision + Recall)<br><b>Example:</b> 2 × (0.8889 × 0.8) / (0.8889 + 0.8) ≈ <b>84.2%</b>.</div>
+<p><b>When to use:</b> when you need one score to balance false alarms and missed positives, especially with class imbalance. If false negatives and false positives have very different business costs, inspect precision and recall separately or consider F-beta.</p>
+<details class="code-examples" open><summary>Python code — calculate F1</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · F1 score</span><button class="copy">Copy code</button></div><pre><code>tp, fp, fn = 8, 1, 2
+
+precision = tp / (tp + fp) if (tp + fp) else 0.0
+recall = tp / (tp + fn) if (tp + fn) else 0.0
+f1 = (2 * precision * recall / (precision + recall)
+      if (precision + recall) else 0.0)
+
+print(f"F1 score: {f1:.1%}")  # approximately 84.2%</code></pre></div></div></div></details>
+<h4>5. Faithfulness (Groundedness)</h4>
+<p><b>Meaning:</b> the share of answer claims that are supported by the retrieved context or supplied source documents. It is especially important for RAG applications. A response can be relevant and fluent but still be unfaithful if it invents a policy detail.</p>
+<div class="simple"><b>Practical formula:</b> Faithfulness = supported answer claims / total answer claims.<br><b>Example:</b> 4 of 5 claims are supported by the retrieved policy text → <b>80%</b>.</div>
+<p><b>How to evaluate:</b> split the answer into atomic claims, compare each claim with the source context, and mark it supported, contradicted or not established. Use human review for high-risk domains and calibrate any LLM judge against human-labelled examples. Faithfulness does not prove that the source document itself is correct.</p>
+<details class="code-examples" open><summary>Python code — claim-level faithfulness</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · faithfulness scoring</span><button class="copy">Copy code</button></div><pre><code>context = "Customers may return unused items within 30 days."
+claims = [
+    "Customers may return unused items.",
+    "The return period is 30 days.",
+    "Refunds are always issued in cash.",
+]
+
+# Replace this illustrative function with a human-reviewed or calibrated LLM judge.
+def is_supported(claim: str, source_context: str) -> bool:
+    # Demonstration only: exact phrase checks are not a robust semantic judge.
+    return claim in source_context
+
+supported = sum(is_supported(claim, context) for claim in claims)
+faithfulness = supported / len(claims) if claims else 0.0
+
+print(f"Supported claims: {supported}/{len(claims)}")
+print(f"Faithfulness: {faithfulness:.1%}")</code></pre></div><div class="callout">For production, use a claim-extraction step and an evidence-aware judge, then validate judge accuracy against human annotations. The exact-string function above is only a beginner demonstration.</div></div></div></details>
+<h4>6. Latency</h4>
+<p><b>Meaning:</b> the time taken by the application to respond. Measure different stages instead of relying on one average:</p>
+<ul><li><b>TTFT (Time to First Token):</b> time from request submission until the first streamed token arrives.</li><li><b>End-to-end latency:</b> total time until the complete answer is ready.</li><li><b>p50 / p95 / p99:</b> latency below which 50%, 95% or 99% of requests finish. p95 reveals slow experiences that an average can hide.</li></ul>
+<p><b>When to use:</b> always monitor latency for interactive AI applications. Track it by model, endpoint, request size and streaming/non-streaming mode.</p>
+<details class="code-examples" open><summary>Python code — measure latency and p95</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · latency measurement</span><button class="copy">Copy code</button></div><pre><code>import time
+from statistics import median
+
+latencies = []
+
+for question in test_questions:
+    started = time.perf_counter()       # high-resolution monotonic timer
+    answer = app.ask(question)          # call your actual LLM application
+    elapsed = time.perf_counter() - started
+    latencies.append(elapsed)
+
+ordered = sorted(latencies)
+p95_index = max(0, int(0.95 * len(ordered)) - 1)
+p95 = ordered[p95_index]
+
+print(f"Requests: {len(latencies)}")
+print(f"Median (p50): {median(latencies):.3f} seconds")
+print(f"p95 latency: {p95:.3f} seconds")</code></pre></div><div class="callout">app.ask is your own application function. For streaming, separately record request start and first-token arrival to calculate TTFT.</div></div></div></details>
+<h4>7. Cost per request</h4>
+<p><b>Meaning:</b> the estimated provider charge for one request, based on the number of input and output tokens and the model's current prices. Some providers also charge for cached tokens, tools, images, audio or other services.</p>
+<div class="simple"><b>Basic formula:</b> Cost = (input tokens × input price per token) + (output tokens × output price per token).<br><b>Example:</b> 1,000 input tokens at $3 per million and 500 output tokens at $15 per million costs $0.0105.</div>
+<p><b>When to use:</b> track cost per request, per user, per tenant and per workflow. Use the provider's current pricing and actual usage metadata; do not assume every model or modality has the same rate.</p>
+<details class="code-examples" open><summary>Python code — calculate cost</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · token-based cost calculation</span><button class="copy">Copy code</button></div><pre><code>input_tokens = 1_000
+output_tokens = 500
+
+# Example prices in USD per 1 million tokens; replace with current model pricing.
+input_price_per_million = 3.00
+output_price_per_million = 15.00
+
+input_cost = input_tokens / 1_000_000 * input_price_per_million
+output_cost = output_tokens / 1_000_000 * output_price_per_million
+total_cost = input_cost + output_cost
+
+print(f"Input cost:  ${input_cost:.6f}")
+print(f"Output cost: ${output_cost:.6f}")
+print(f"Total cost:  ${total_cost:.6f}")  # $0.010500</code></pre></div><div class="callout">These are illustrative prices, not a live quote. Read usage counts from the API response and update rates from the provider's current pricing page.</div></div></div></details>
+<h4>Putting classification metrics together</h4>
+<p>The following self-contained example computes the confusion matrix and all four classification scores from labelled data. It uses only Python's standard library.</p>
+<details class="code-examples" open><summary>Complete Python example — TP, FP, FN, TN, accuracy, precision, recall and F1</summary><div class="code-example-list"><div class="code-example"><div class="code-card"><div class="code-head"><span>Python · complete classification evaluation</span><button class="copy">Copy code</button></div><pre><code>actual =    ["bug", "bug", "bug", "bug", "not_bug", "not_bug", "not_bug", "not_bug"]
+predicted = ["bug", "bug", "not_bug", "not_bug", "bug", "not_bug", "not_bug", "not_bug"]
+
+positive_label = "bug"
+
+tp = sum(a == positive_label and p == positive_label for a, p in zip(actual, predicted))
+fp = sum(a != positive_label and p == positive_label for a, p in zip(actual, predicted))
+fn = sum(a == positive_label and p != positive_label for a, p in zip(actual, predicted))
+tn = sum(a != positive_label and p != positive_label for a, p in zip(actual, predicted))
+
+accuracy = (tp + tn) / len(actual) if actual else 0.0
+precision = tp / (tp + fp) if (tp + fp) else 0.0
+recall = tp / (tp + fn) if (tp + fn) else 0.0
+f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+
+print(f"TP={tp}, FP={fp}, FN={fn}, TN={tn}")
+print(f"Accuracy:  {accuracy:.1%}")
+print(f"Precision: {precision:.1%}")
+print(f"Recall:    {recall:.1%}")
+print(f"F1 score:  {f1:.1%}")</code></pre></div></div></div></details>
+<div class="callout green"><b>Professional best practice:</b> always report the positive class, test-set size, class distribution and evaluation date alongside classification scores. For production LLM applications, combine classification metrics with human-reviewed correctness, retrieval quality, faithfulness, safety, latency and cost. A single number cannot describe overall quality.</div>
+<h4>Common mistakes and troubleshooting</h4>
+<ul><li><b>Using accuracy alone:</b> inspect class balance and add precision, recall and F1, especially for rare events.</li><li><b>Not defining the positive class:</b> explicitly document which label is positive before calculating TP, FP and FN.</li><li><b>Division by zero:</b> a test set may contain no predicted positives or no actual positives. Define and document how your evaluator handles undefined precision or recall.</li><li><b>Confusing faithfulness with correctness:</b> a response can faithfully repeat an incorrect source. Evaluate source quality and factual correctness separately.</li><li><b>Reporting only average latency:</b> include p50 and p95 (and p99 for critical systems); averages can hide tail latency.</li><li><b>Using outdated token prices:</b> keep model pricing configurable and timestamp the price version used for cost reports.</li><li><b>Trusting an LLM judge blindly:</b> validate judge decisions against a human-labelled sample and monitor disagreement.</li></ul>
+<h4>Practice exercises</h4>
+<ol><li>Change the example predictions so that one false negative becomes a true positive. Recalculate recall and F1.</li><li>Imagine a fraud detector where false negatives are very costly. Which metric should receive special attention, and why?</li><li>Measure latency for 50 requests and compare p50 with p95. Explain what the difference means.</li><li>Calculate the cost of 2,500 input tokens and 700 output tokens using a model's current published rates.</li><li>Write three answer claims and annotate each as supported, contradicted or not found in a supplied policy document.</li></ol>
+<h4>Interview questions</h4>
+<ol><li>What is the difference between precision and recall? Give a business example of each.</li><li>Why can accuracy be misleading for an imbalanced dataset?</li><li>What do TP, FP, FN and TN represent in a confusion matrix?</li><li>Why is F1 the harmonic mean rather than the arithmetic mean?</li><li>Can an answer have high faithfulness but still be factually incorrect? Explain.</li><li>What is TTFT, and why should p95 latency be monitored?</li><li>How would you estimate and reduce the cost of a production RAG chatbot?</li></ol>
+<details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card" data-card="" id="s08-generation-metrics">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">Text and RAG metrics</span>
 <h3>ROUGE-L and BERTScore</h3>
