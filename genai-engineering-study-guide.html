@@ -658,6 +658,7 @@ table.mx td{border:1px solid #d7e3f0;padding:3px 8px;font:11px ui-monospace,Cons
 .mx-lab{font-size:9px;color:#52677e;font-weight:700}
 .mx-op{font-size:18px;font-weight:900;color:#203e5e}
 .mx-sum{font-size:10.5px;color:#4c3a8c;background:#f5f1ff;border:1px solid #d9cef0;border-radius:8px;padding:5px 9px;font-weight:700;max-width:100%;text-align:center}
+/* Precision vs Recall vs F1 practical infographic */
 </style>
 </head>
 <body>
@@ -1985,16 +1986,120 @@ def guard(user_input: str) -&gt; str | None:
 <span class="chip purple">Detailed metric guide · concepts and Python</span>
 <h3>Evaluation metrics explained with practical Python code</h3>
 <p>This section expands the seven metrics from the infographic. Start with the classification confusion matrix, then learn each formula, when to use it, and how to calculate it. The examples use a small ticket-classification dataset; the same principles apply to spam detection, fraud alerts, intent classification and document retrieval.</p>
-<div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">FOUNDATION</span><strong>Confusion matrix — understand TP, FP, FN and TN first</strong><small>Compare each prediction with the known ground-truth label.</small></div></div><div class="rg-body">
-<div class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Example confusion matrix</strong><small>Positive class = “bug”; negative class = “not a bug”</small></div></div><div class="rg-panel-body"><table class="rg-table"><thead><tr><th>Actual \\ Predicted</th><th>Predicted: Bug</th><th>Predicted: Not bug</th></tr></thead><tbody><tr><th>Actually bug</th><td><b>TP = 8</b><br>Correctly detected bugs</td><td><b>FN = 2</b><br>Missed bugs</td></tr><tr><th>Actually not bug</th><td><b>FP = 1</b><br>False alarms</td><td><b>TN = 9</b><br>Correctly rejected non-bugs</td></tr></tbody></table></div></div>
-<div class="rg-panel-grid rg-cols-2">
-<section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>True Positive (TP)</strong></div></div><div class="rg-panel-body"><p>The model predicted positive, and the actual label is positive.</p><p><b>Example:</b> The system flags a ticket as a bug, and the engineering team confirms it is a real bug.</p><div class="rg-ok">Correct positive prediction.</div></div></section>
-<section class="rg-panel tone-rose"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>False Positive (FP)</strong></div></div><div class="rg-panel-body"><p>The model predicted positive, but the actual label is negative.</p><p><b>Example:</b> The system flags a ticket as a bug, but the issue is actually user error.</p><div class="rg-warn">False alarm — may waste investigation time.</div></div></section>
-<section class="rg-panel tone-amber"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>False Negative (FN)</strong></div></div><div class="rg-panel-body"><p>The model predicted negative, but the actual label is positive.</p><p><b>Example:</b> The system labels a genuine production defect as “not a bug”.</p><div class="rg-warn">Miss — potentially serious because a real issue is overlooked.</div></div></section>
-<section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>True Negative (TN)</strong></div></div><div class="rg-panel-body"><p>The model predicted negative, and the actual label is negative.</p><p><b>Example:</b> The system labels a normal how-to question as “not a bug”.</p><div class="rg-ok">Correct negative prediction.</div></div></section>
+<div class="bug-eval-infographic" aria-label="Precision versus recall versus F1 score infographic using ten customer complaints">
+<style>
+.bug-eval-infographic{--navy:#073b70;--blue:#0878c9;--ink:#10243a;--muted:#52677e;--line:#b9d0e5;--green:#16a34a;--red:#dc3545;--amber:#e6a000;--purple:#7040c5;color:var(--ink);font-family:inherit;margin:1.2rem 0 1.6rem}
+.bug-eval-infographic *{box-sizing:border-box}
+.bei-title{background:linear-gradient(110deg,#073b70,#07559b);color:#fff;border-radius:14px;padding:16px 20px;text-align:center;font-size:clamp(1.25rem,2.7vw,2rem);font-weight:850;line-height:1.2;margin-bottom:12px}
+.bei-title span{color:#ffe45e}.bei-subtitle{font-size:.65em;font-weight:650;display:block;margin-top:5px;color:#e7f3ff}
+.bei-layout{display:grid;grid-template-columns:minmax(190px,.9fr) minmax(360px,1.75fr) minmax(280px,1.35fr);gap:12px;align-items:stretch}
+.bei-col{display:grid;gap:12px;align-content:start;min-width:0}
+.bei-panel{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 2px 8px #173c6010;min-width:0}
+.bei-head{background:linear-gradient(100deg,#07518e,#0879bd);color:white;padding:9px 12px;font-size:clamp(.9rem,1.3vw,1.08rem);font-weight:800;line-height:1.2}
+.bei-head.purple{background:linear-gradient(100deg,#5730a5,#7549ca)}
+.bei-body{padding:11px}
+.bei-intro{font-size:.92rem;line-height:1.4;margin:0 0 10px}
+.bei-stat{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;margin-top:8px;background:#eaf4ff}
+.bei-stat .bei-icon{font-size:1.7rem;line-height:1}
+.bei-stat strong{display:block;font-size:1.35rem;line-height:1.05}
+.bei-stat small{font-size:.8rem;line-height:1.2;display:block}
+.bei-stat.pink{background:#fff0f3}.bei-stat.green{background:#e9f9ed}
+.bei-bullets{margin:8px 0 0;padding-left:1.2rem;font-size:.86rem;line-height:1.55}
+.bei-complaints{width:100%;border-collapse:collapse;font-size:clamp(.67rem,.85vw,.82rem);table-layout:fixed}
+.bei-complaints th,.bei-complaints td{border:1px solid #cfdeeb;padding:5px 4px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+.bei-complaints thead th{background:#e6f2fc;font-weight:800}
+.bei-complaints tbody th{background:#f0f7fd;width:11%}
+.bei-result{font-weight:750;border-radius:6px;padding:3px 4px;display:inline-block}
+.bei-tp{background:#e2f8e8;color:#11652c}.bei-fp{background:#ffe6eb;color:#a51d32}.bei-fn{background:#fff3d1;color:#875600}.bei-tn{background:#e5f2ff;color:#07558d}
+.bei-confusion{width:100%;border-collapse:collapse;font-size:.82rem;table-layout:fixed}
+.bei-confusion th,.bei-confusion td{border:1px solid #c6d8e8;padding:8px 5px;text-align:center}
+.bei-confusion th{background:#eaf3fb}
+.bei-confusion .tp{background:#dcf8e5}.bei-confusion .fp{background:#ffe5eb}.bei-confusion .fn{background:#fff2ce}.bei-confusion .tn{background:#e2f2ff}
+.bei-counts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.bei-count{border-radius:8px;background:#f0f6fc;padding:7px;text-align:center;font-weight:750}
+.bei-count b{font-size:1.05rem}
+.bei-split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(110px,.8fr);gap:9px;align-items:start}
+.bei-metric{display:grid;grid-template-columns:76px 1fr auto;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #e0eaf3;font-size:.83rem}
+.bei-metric:last-child{border:0}
+.bei-metric-name{font-weight:850}.bei-metric p{margin:0;line-height:1.3}.bei-formula{font-family:ui-monospace,monospace;font-size:.78rem;background:#f0f5fb;border-radius:7px;padding:6px;text-align:center;white-space:nowrap}
+.bei-value{font-weight:900;font-size:1.05rem;color:#075b9e;white-space:nowrap}
+.bei-step{background:#f1edff;border:1px solid #d4c8f5;border-radius:10px;padding:10px;margin-top:8px;text-align:center}
+.bei-equation{font-size:clamp(.85rem,1.3vw,1.1rem);font-weight:850;line-height:1.7;overflow-wrap:anywhere}
+.bei-result-big{color:#5423a4;background:#e8ddff;border-radius:8px;padding:3px 8px;display:inline-block}
+.bei-terms{display:grid;gap:0}
+.bei-term{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:8px 5px;border-bottom:1px solid #e1eaf2;align-items:center}
+.bei-term:last-child{border:0}.bei-term-code{font-weight:900;color:#fff;border-radius:8px;text-align:center;padding:5px 3px}
+.bei-term p{margin:0;font-size:.82rem;line-height:1.25}.bei-term strong{display:block}
+.bei-visuals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bei-visual{border:1px solid #d4e2ef;border-radius:10px;padding:10px;background:#f7fbff;text-align:center}
+.bei-visual:nth-child(2){background:#effcf2}.bei-visual:nth-child(3){background:#f5f0ff}
+.bei-visual strong{display:block;font-size:1.05rem;margin-bottom:6px}
+.bei-bar{height:13px;background:#dce5ee;border-radius:20px;overflow:hidden;margin:9px 0 4px}
+.bei-bar span{display:block;height:100%;border-radius:20px;background:#2488df}
+.bei-visual:nth-child(2) .bei-bar span{background:#20a64c}.bei-visual:nth-child(3) .bei-bar span{background:#7948d3}
+.bei-memory{background:#fff8d9}.bei-memory .bei-head{background:linear-gradient(100deg,#e5a600,#f5ce42);color:#302300}
+.bei-memory-row{padding:6px 8px;margin:5px 0;border-radius:7px;background:#fff;font-size:.82rem;font-weight:650}
+.bei-takeaways{display:grid;grid-template-columns:repeat(4,1fr);background:#f1edff;border:1px solid #d3c7f0;border-radius:12px;margin-top:12px;padding:10px;gap:8px}
+.bei-takeaways div{font-size:.82rem;line-height:1.35;padding:4px 8px;border-right:1px solid #c7b8e8}
+.bei-takeaways div:last-child{border:0}.bei-check{color:#159447;font-weight:900;font-size:1.15rem;margin-right:5px}
+@media(max-width:1050px){.bei-layout{grid-template-columns:1fr 1.5fr}.bei-right{grid-column:1/-1;grid-template-columns:1fr 1fr}.bei-right .bei-panel:last-child{grid-column:1/-1}}
+@media(max-width:680px){.bei-layout{grid-template-columns:1fr}.bei-right{grid-column:auto;grid-template-columns:1fr}.bei-right .bei-panel:last-child{grid-column:auto}.bei-split{grid-template-columns:1fr}.bei-metric{grid-template-columns:68px 1fr}.bei-metric .bei-value{grid-column:2}.bei-visuals{grid-template-columns:1fr}.bei-takeaways{grid-template-columns:1fr}.bei-takeaways div{border-right:0;border-bottom:1px solid #c7b8e8}.bei-takeaways div:last-child{border:0}.bei-complaints{font-size:.68rem}}
+</style>
+<div class="bei-title">🎯 Precision <span>vs</span> Recall <span>vs</span> F1 Score <span style="color:#fff">|</span> <span class="bei-subtitle">A Practical Example: Detecting Software Bugs from Customer Complaints</span></div>
+<div class="bei-layout">
+<div class="bei-col bei-left">
+<section class="bei-panel"><div class="bei-head">💡 Problem Setup</div><div class="bei-body"><p class="bei-intro">An AI system detects software bugs from customer complaints.</p>
+<div class="bei-stat"><span class="bei-icon">📄</span><div><strong>10</strong><small>Total complaints</small></div></div>
+<div class="bei-stat pink"><span class="bei-icon">🐞</span><div><strong>4</strong><small>Genuine bugs (actual positives)</small></div></div>
+<div class="bei-stat green"><span class="bei-icon">✅</span><div><strong>6</strong><small>Not bugs (actual negatives)</small></div></div></div></section>
+<section class="bei-panel"><div class="bei-head purple">⚙️ AI Prediction (Example)</div><div class="bei-body"><p class="bei-intro">The AI flags <b>5 complaints</b> as bugs.</p><ul class="bei-bullets"><li>🟢 <b>3</b> are genuine bugs (TP)</li><li>❌ <b>2</b> are not bugs (FP)</li><li>⚠️ <b>1</b> genuine bug is missed (FN)</li></ul></div></section>
+<section class="bei-panel"><div class="bei-head">📖 Key Terms</div><div class="bei-body bei-terms">
+<div class="bei-term"><span class="bei-term-code" style="background:#16a34a">TP</span><p><strong>True Positive</strong>Genuine bug correctly detected.</p></div>
+<div class="bei-term"><span class="bei-term-code" style="background:#dc3545">FP</span><p><strong>False Positive</strong>AI flags something that isn't a bug.</p></div>
+<div class="bei-term"><span class="bei-term-code" style="background:#e2a000">FN</span><p><strong>False Negative</strong>A genuine bug that AI misses.</p></div>
+<div class="bei-term"><span class="bei-term-code" style="background:#1686cf">TN</span><p><strong>True Negative</strong>Not a bug and correctly ignored.</p></div>
+</div></section></div>
+<div class="bei-col bei-middle">
+<section class="bei-panel"><div class="bei-head">📋 All 10 Complaints — Actual vs AI Prediction</div><div class="bei-body" style="padding:6px"><table class="bei-complaints"><thead><tr><th>Complaint</th><th>Actual Result<br>(Ground Truth)</th><th>AI Prediction<br>(by Model)</th><th>Classification</th></tr></thead><tbody>
+<tr><th>A</th><td>🐞 Bug</td><td>🐞 Bug</td><td><span class="bei-result bei-tp">✓ True Positive (TP)</span></td></tr>
+<tr><th>B</th><td>🐞 Bug</td><td>🐞 Bug</td><td><span class="bei-result bei-tp">✓ True Positive (TP)</span></td></tr>
+<tr><th>C</th><td>🐞 Bug</td><td>🐞 Bug</td><td><span class="bei-result bei-tp">✓ True Positive (TP)</span></td></tr>
+<tr><th>D</th><td>🐞 Bug</td><td>✅ Not a bug</td><td><span class="bei-result bei-fn">✕ False Negative (FN)</span></td></tr>
+<tr><th>E</th><td>✅ Not a bug</td><td>🐞 Bug</td><td><span class="bei-result bei-fp">✕ False Positive (FP)</span></td></tr>
+<tr><th>F</th><td>✅ Not a bug</td><td>🐞 Bug</td><td><span class="bei-result bei-fp">✕ False Positive (FP)</span></td></tr>
+<tr><th>G</th><td>✅ Not a bug</td><td>✅ Not a bug</td><td><span class="bei-result bei-tn">✓ True Negative (TN)</span></td></tr>
+<tr><th>H</th><td>✅ Not a bug</td><td>✅ Not a bug</td><td><span class="bei-result bei-tn">✓ True Negative (TN)</span></td></tr>
+<tr><th>I</th><td>✅ Not a bug</td><td>✅ Not a bug</td><td><span class="bei-result bei-tn">✓ True Negative (TN)</span></td></tr>
+<tr><th>J</th><td>✅ Not a bug</td><td>✅ Not a bug</td><td><span class="bei-result bei-tn">✓ True Negative (TN)</span></td></tr>
+</tbody></table></div></section>
+<section class="bei-panel"><div class="bei-head">▦ Confusion Matrix (Summary)</div><div class="bei-body bei-split">
+<table class="bei-confusion"><thead><tr><th>Actual  Predicted</th><th>Predicted Bug<br>(Positive)</th><th>Predicted Not a Bug<br>(Negative)</th></tr></thead><tbody><tr><th>Actual Bug<br>(Positive)</th><td class="tp"><b>3 (TP)</b></td><td class="fn"><b>1 (FN)</b></td></tr><tr><th>Actual Not a Bug<br>(Negative)</th><td class="fp"><b>2 (FP)</b></td><td class="tn"><b>4 (TN)</b></td></tr></tbody></table>
+<div><b>Counts</b><div class="bei-counts"><div class="bei-count">TP<br><b>3</b></div><div class="bei-count">FP<br><b style="color:#bd263a">2</b></div><div class="bei-count">FN<br><b style="color:#bd8500">1</b></div><div class="bei-count">TN<br><b>4</b></div></div></div></div></section>
+<section class="bei-panel"><div class="bei-head">▥ Visual Intuition</div><div class="bei-body bei-visuals">
+<div class="bei-visual"><strong>🎯 Precision = 60%</strong><div>3 out of 5 flagged bugs were real.</div><div class="bei-bar"><span style="width:60%"></span></div><b>60%</b></div>
+<div class="bei-visual"><strong>📊 Recall = 75%</strong><div>The AI found 3 out of 4 real bugs.</div><div class="bei-bar"><span style="width:75%"></span></div><b>75%</b></div>
+<div class="bei-visual"><strong>🏆 F1 Score = 66.7%</strong><div>A balanced score between precision and recall.</div><div class="bei-bar"><span style="width:66.7%"></span></div><b>66.7%</b></div>
+</div></section></div>
+<div class="bei-col bei-right">
+<section class="bei-panel"><div class="bei-head">▦ Metrics, Formulas and Results</div><div class="bei-body" style="padding:5px">
+<div class="bei-metric"><div class="bei-metric-name">🎯 Precision</div><p>Of the bugs AI flagged, how many were genuine?</p><div class="bei-formula">TP / (TP + FP)</div><div class="bei-value">3 / (3 + 2) = 60%</div></div>
+<div class="bei-metric"><div class="bei-metric-name">📊 Recall</div><p>Of all genuine bugs, how many did AI find?</p><div class="bei-formula">TP / (TP + FN)</div><div class="bei-value">3 / (3 + 1) = 75%</div></div>
+<div class="bei-metric"><div class="bei-metric-name">🏆 F1 Score</div><p>How well does AI balance precision and recall?</p><div class="bei-formula">2 × P × R / (P + R)</div><div class="bei-value">66.7%</div></div></div></section>
+<section class="bei-panel"><div class="bei-head purple">⚙️ F1 Score Calculation (Step by Step)</div><div class="bei-body">
+<div class="bei-step"><b>F1 formula</b><div class="bei-equation">F1 = (2 × Precision × Recall) / (Precision + Recall)</div></div>
+<p style="text-align:center;margin:12px 0 5px">Using Precision = <b>0.60</b> and Recall = <b>0.75</b></p>
+<div class="bei-step"><div class="bei-equation">F1 = (2 × 0.60 × 0.75) / (0.60 + 0.75)</div><div class="bei-equation">= 0.90 / 1.35 = 0.6667</div><div class="bei-result-big">66.7%</div></div></div></section>
+<section class="bei-panel bei-memory"><div class="bei-head">⚡ Quick Memory Trick</div><div class="bei-body">
+<div class="bei-memory-row">If AI predicts 🐞 Bug → <b>Positive (P)</b></div>
+<div class="bei-memory-row">If AI predicts ❌ Not a bug → <b>Negative (N)</b></div>
+<div class="bei-memory-row">If the prediction is right → <b>True (T)</b></div>
+<div class="bei-memory-row">If the prediction is wrong → <b>False (F)</b></div>
+<div class="bei-memory-row"><b>TP</b> = True + Positive (real bug, detected)</div>
+<div class="bei-memory-row"><b>FP</b> = False + Positive (not a real bug, flagged)</div>
+<div class="bei-memory-row"><b>FN</b> = False + Negative (real bug, missed)</div>
+<div class="bei-memory-row"><b>TN</b> = True + Negative (not a bug, ignored)</div></div></section></div></div>
+<div class="bei-takeaways"><div><span class="bei-check">✓</span>Precision focuses on the accuracy of AI's positive predictions.</div><div><span class="bei-check">✓</span>Recall focuses on finding all actual positives.</div><div><span class="bei-check">✓</span>F1 Score combines both using the harmonic mean.</div><div><span class="bei-check">✓</span>Use all three metrics for a complete view of model performance.</div></div>
 </div>
-<div class="rg-note"><b>Memory rule:</b> “True” means the prediction was correct; “False” means it was wrong. “Positive” or “Negative” describes the class the model predicted. In this example, “bug” is the positive class.</div>
-</div></div>
 <h4>1. Accuracy</h4>
 <p><b>Meaning:</b> the proportion of all predictions that are correct. It counts both correctly predicted positives (TP) and correctly predicted negatives (TN).</p>
 <div class="simple"><b>Formula:</b> Accuracy = (TP + TN) / (TP + TN + FP + FN)<br><b>Example:</b> (8 + 9) / (8 + 9 + 1 + 2) = 17 / 20 = <b>85%</b>.</div>
