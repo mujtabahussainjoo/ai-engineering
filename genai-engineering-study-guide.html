@@ -2251,28 +2251,6 @@ print("ROUGE-L F1:", round(r["rougeL"].fmeasure, 3))      # word overlap
 P, R, F1 = score([hyp], [ref], lang="en")
 print("BERTScore F1:", round(F1.item(), 3))               # meaning overlap</code></pre></div><div class="callout">pip install rouge-score bert-score — high scores still do not guarantee factual correctness.</div></div></div></details>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
-</article><article class="card" data-card="" id="s08-faithfulness">
-<div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip purple">Grounding metric</span>
-<h3>Faithfulness: is the answer supported by the context?</h3>
-<p><b>Faithfulness</b> (also called <b>groundedness</b>) measures how much of the generated answer is actually supported by the supplied context. The model acts like a witness: it may only say what the documents say. If it adds a detail the documents never mentioned, that detail is an unfaithful claim — even if it sounds plausible.</p>
-<div class="simple"><b>Faithfulness</b> = supported claims / total claims in the answer<br/><b>Answer relevance</b> = does the answer address the question?<br/><b>Context relevance</b> = did retrieval find the right chunks?</div>
-<ul><li><b>High faithfulness:</b> every statement in the answer can be traced back to a supplied document.</li><li><b>Low faithfulness:</b> the answer mixes retrieved facts with invented content — the classic RAG hallucination pattern.</li><li><b>How to measure:</b> split the answer into individual claims, check each claim against the context (LLM-as-judge or human review), and count how many are supported.</li></ul>
-<div class="example-card"><h4>Example</h4><p>Policy document: “Returns are accepted within 30 days.” Answer: “You can return items within 30 days after delivery.” — faithful. Answer: “You can return items within 30 days, except electronics.” — unfaithful, because “except electronics” appears nowhere in the policy.</p></div>
-<div class="callout">Faithfulness only checks the answer against the supplied context. If the context itself is wrong or incomplete, a fully faithful answer can still be wrong — pair it with correctness and retrieval checks.</div>
-<details class="code-examples"><summary>Code examples (1)</summary><div class="code-example-list"><div class="code-example"><h4>Check faithfulness with an LLM judge</h4>
-<p>Split the answer into claims, ask a judge model whether each claim is supported by the context, and compute the supported share.</p>
-<div class="code-card"><div class="code-head"><span>Python · LLM-as-judge faithfulness</span><button class="copy">Copy code</button></div><pre><code>context = "Returns are accepted within 30 days of delivery."
-answer = "Returns are accepted within 30 days, except electronics."
-
-claims = llm.split_into_claims(answer)      # one statement per item
-verdicts = [
-    llm.is_supported(claim, context)         # True / False per claim
-    for claim in claims
-]
-
-faithfulness = sum(verdicts) / len(claims)
-print(f"Faithfulness: {faithfulness:.0%}")   # 50% → 1 of 2 claims unsupported</code></pre></div><div class="callout">Keep the judge prompt strict: a claim counts as supported only if the context states it explicitly.</div></div></div></details>
-<details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card" data-card="" id="s08-workflow">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip green">Evaluation process</span>
 <h3>Simple evaluation workflow</h3>
