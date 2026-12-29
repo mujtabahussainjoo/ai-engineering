@@ -659,6 +659,13 @@ table.mx td{border:1px solid #d7e3f0;padding:3px 8px;font:11px ui-monospace,Cons
 .mx-op{font-size:18px;font-weight:900;color:#203e5e}
 .mx-sum{font-size:10.5px;color:#4c3a8c;background:#f5f1ff;border:1px solid #d9cef0;border-radius:8px;padding:5px 9px;font-weight:700;max-width:100%;text-align:center}
 /* Precision vs Recall vs F1 practical infographic */
+
+/* Latency optimisation infographic */
+.latency-infographic{--li-ink:#102b50;--li-border:#b7d3e8;color:var(--li-ink);margin:18px 0;border:1px solid var(--li-border);border-radius:16px;overflow:hidden;background:#f5faff;font-family:inherit}
+.latency-infographic *{box-sizing:border-box}.li-title{display:flex;align-items:center;gap:18px;padding:14px 20px;background:#075078;color:#fff}.li-gauge{font-size:42px;color:#ffdb43}.li-title h4{font-size:clamp(19px,2.2vw,30px);margin:0;color:#fff}.li-title p{margin:4px 0 0;color:#e5f4ff}.li-top{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,2.8fr);gap:10px;padding:10px}.li-panel{min-width:0;border:1px solid #c4d8e8;border-radius:12px;background:#fff;overflow:hidden}.li-panel>h5{display:flex;align-items:center;gap:9px;margin:0;padding:9px 12px;background:#eaf4ff;font-size:clamp(14px,1.2vw,18px);color:#102b50}.li-panel>h5>b{display:inline-grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#1682d5;color:white}.li-definition{padding-bottom:10px}.li-definition ul,.li-tech ul{padding:0 16px 0 28px;margin:12px 0}.li-definition li,.li-tech li{margin:7px 0}.li-example{margin:12px;background:#e2f9e9;border-radius:8px;padding:12px}.li-example p{margin:5px 0}.li-architecture{padding-bottom:10px}.li-paths{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.li-path{border-radius:10px;padding:10px;min-width:0}.li-slow{background:#fff1ed;border:1px solid #f0c7bd}.li-fast{background:#eaf9ef;border:1px solid #b6dfc2}.li-path>strong{display:block;margin-bottom:12px}.li-slow>strong{color:#a21d25}.li-fast>strong{color:#08743a}.li-steps{display:flex;align-items:center;justify-content:center;gap:4px}.li-steps>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;flex:1;text-align:center;border:1px solid #9bbbd6;background:#f4faff;border-radius:7px;padding:8px 3px;font-size:21px}.li-steps small{font-size:10px;line-height:1.25}.li-steps em{font-size:10px;font-style:normal;margin-top:6px}.li-steps>i{font-style:normal;font-size:12px}.li-total{display:block;text-align:center;margin:12px auto 0;padding:8px;border-radius:7px}.li-bad{background:#ffe0df;color:#92252b}.li-good{background:#c9f1d4;color:#075c31}.li-good small{font-weight:400}.li-parallel{position:relative;display:flex;gap:7px;justify-content:center;margin:4px auto 10px;max-width:300px;padding:18px 6px 7px;border:1px dashed #429d6b;border-radius:8px}.li-parallel span{flex:1;text-align:center;background:#d5f5df;border-radius:6px;padding:7px;font-size:12px}.li-parallel b{position:absolute;top:1px;font-size:10px}.li-short{max-width:360px;margin:auto}.li-techniques{margin:0 10px 10px}.li-tech-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:8px}.li-tech{min-width:0;border:1px solid #d2dfe9;border-radius:8px;overflow:hidden;background:#fff}.li-tech h6{font-size:12px;line-height:1.25;margin:0;padding:8px;color:#123}.li-tech ul{font-size:11px;line-height:1.35;padding-left:17px;margin:8px 7px;min-height:118px}.li-tech pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9px;line-height:1.35;padding:9px;margin:0;background:#f4f7fb;border-top:1px solid #dbe5ef;color:#183451}.li-tech pre code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.li-tech.tone-blue h6{background:#dceeff}.li-tech.tone-green h6{background:#d8f5e3}.li-tech.tone-violet h6{background:#eee4ff}.li-tech.tone-amber h6{background:#fff0c8}.li-tech.tone-rose h6{background:#ffe1e8}.li-bottom{display:grid;grid-template-columns:1.5fr 1fr .75fr;gap:10px;padding:0 10px 10px}.li-bottom .li-panel>h5{background:#e9e8ff}.li-flow{display:flex;align-items:center;justify-content:center;gap:5px;padding:12px 8px;font-size:10px;text-align:center}.li-flow>span,.li-flow>div span{display:inline-block;padding:9px 5px;border:1px solid #8cb7d7;border-radius:7px;background:#edf7ff}.li-flow>div{display:grid;gap:5px;position:relative;padding:17px 5px 5px;border:1px dashed #8e83c8;border-radius:7px}.li-flow>div>b{position:absolute;top:2px;left:0;right:0}.li-flow>i{font-style:normal;color:#075b9d}.li-note{font-size:11px;margin:4px 10px 10px;color:#38536c}.li-table{width:100%;border-collapse:collapse;font-size:11px}.li-table th,.li-table td{border:1px solid #c8d5df;padding:6px 5px;text-align:left}.li-table th{background:#e5f2fc}.li-checks{list-style:none;padding:10px 12px;margin:0;font-size:12px}.li-checks li{margin:7px 0}.li-checks li:before{content:"✓";color:#07833c;font-weight:900;margin-right:7px}.latency-infographic~.code-examples{margin-top:14px}
+@media(max-width:1050px){.li-tech-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.li-bottom{grid-template-columns:1fr 1fr}.li-bottom>.li-panel:last-child{grid-column:1/-1}}
+@media(max-width:700px){.li-top,.li-paths,.li-bottom{grid-template-columns:1fr}.li-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.li-tech ul{min-height:0}.li-steps{gap:2px}.li-steps>span{padding:5px 1px}.li-flow{flex-wrap:wrap}.li-bottom>.li-panel:last-child{grid-column:auto}.li-title{align-items:flex-start;padding:12px}.li-gauge{font-size:30px}}
+@media(max-width:420px){.li-tech-grid{grid-template-columns:1fr}.li-steps small{font-size:9px}.li-steps>span{font-size:17px}.li-table{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2254,21 +2261,78 @@ print("BERTScore F1:", round(F1.item(), 3))               # meaning overlap</cod
 </article><article class="card" data-card="" id="s08-workflow">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip green">Evaluation process</span>
 <h3>Simple evaluation workflow</h3>
-<ol><li>Create a representative test dataset with expected answers or evidence.</li><li>Run the same questions through the application.</li><li>Measure the relevant metrics: correctness, retrieval, faithfulness, latency and cost.</li><li>Review failures manually and group them by cause.</li><li>Improve prompts, retrieval, tools or model settings.</li><li>Run the test set again and track results over time.</li><li>Monitor production feedback and add important failures to the test set.</li></ol><div class="reference-graphic rg-flow-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">PROCESS FLOW</span><strong>A practical LLM evaluation workflow</strong><small>Evaluate repeatedly, not only once before release.</small></div></div><div class="rg-body"><div class="rg-flow"><div class="rg-flow-step tone-blue"><span class="rg-flow-number">1</span><strong class="rg-flow-title">Build a test set</strong><small class="rg-flow-description">Use realistic questions with expected answers or evidence.</small></div><span class="rg-flow-arrow">→</span><div class="rg-flow-step tone-green"><span class="rg-flow-number">2</span><strong class="rg-flow-title">Run the application</strong><small class="rg-flow-description">Use the same questions against the current system.</small></div><span class="rg-flow-arrow">→</span><div class="rg-flow-step tone-amber"><span class="rg-flow-number">3</span><strong class="rg-flow-title">Measure</strong><small class="rg-flow-description">Check answer, retrieval, tool, latency and cost metrics.</small></div><span class="rg-flow-arrow">→</span><div class="rg-flow-step tone-violet"><span class="rg-flow-number">4</span><strong class="rg-flow-title">Review failures</strong><small class="rg-flow-description">Group failures by their cause.</small></div><span class="rg-flow-arrow">→</span><div class="rg-flow-step tone-rose"><span class="rg-flow-number">5</span><strong class="rg-flow-title">Improve and repeat</strong><small class="rg-flow-description">Change prompts, retrieval, tools or model settings; rerun tests.</small></div><span class="rg-flow-arrow">→</span><div class="rg-flow-step tone-teal"><span class="rg-flow-number">6</span><strong class="rg-flow-title">Monitor production</strong><small class="rg-flow-description">Track user feedback and add important failures to the test set.</small></div></div><div class="rg-note">For a support assistant, use real support questions and verify both the answer and the cited policy passage.</div></div></div>
-<div class="example-card"><h4>Example</h4><p>For a support assistant, create 100 questions from real support cases. Compare expected categories with predictions, verify cited policy passages, and track response time and token cost.</p></div>
-<details class="code-examples"><summary>Code examples (1)</summary><div class="code-example-list"><div class="code-example"><h4>Run your golden set after every change</h4><p>Send each test question through the real pipeline, judge the answer, and track pass rate, latency and token cost together.</p><div class="code-card"><div class="code-head"><span>Python · golden-set evaluation loop</span><button class="copy">Copy code</button></div><pre><code>results = []
-for case in golden_set:                    # {"question": ..., "expected": ...}
-    t0 = time.perf_counter()
-    answer = app.ask(case["question"])     # run the REAL pipeline
-    results.append({
-        "correct": llm_judge(case["expected"], answer),
-        "latency": time.perf_counter() - t0,
-        "tokens": answer.usage.total_tokens,
-    })
+<ol><li>Create a representative test dataset with expected answers or evidence.</li><li>Run the same questions through the application.</li><li>Measure the relevant metrics: correctness, retrieval, faithfulness, latency and cost.</li><li>Review failures manually and group them by cause.</li><li>Improve prompts, retrieval, tools or model settings.</li><li>Run the test set again and track results over time.</li><li>Monitor production feedback and add important failures to the test set.</li></ol><div class="reference-graphic rg-flow-graphic"><div class="rg-banner<div class="latency-infographic" aria-label="How to reduce latency in AI applications">
+  <header class="li-title"><span class="li-gauge">◴</span><div><h4>How to Reduce Latency in AI Applications?</h4><p>Latency = How long the user waits for the AI response. Goal: Give faster, smoother and real-time experience.</p></div></header>
+  <div class="li-top">
+    <section class="li-panel li-definition"><h5><b>1</b> What is Latency?</h5><ul><li>Time taken from user’s request to receiving the complete response.</li><li>Includes time for search, processing, LLM generation, database calls, etc.</li></ul><div class="li-example"><strong>Example</strong><p>User asks: “How to fix Magento payment issue?”</p><p>If the response takes 10 seconds, latency = 10 seconds.</p></div></section>
+    <section class="li-panel li-architecture"><h5><b>2</b> Slow vs Fast Architecture</h5><div class="li-paths">
+      <div class="li-path li-slow"><strong>✕ Slow (Sequential) – Higher Latency</strong><div class="li-steps"><span>♙<small>User<br>Query</small><em>1s</em></span><i>→</i><span>✺<small>LLM<br>(understand)</small><em>3s</em></span><i>→</i><span>⌕<small>Vector Search<br>(RAG)</small><em>2s</em></span><i>→</i><span>✺<small>LLM<br>(generate)</small><em>3s</em></span><i>→</i><span>▤<small>Database<br>Fetch</small><em>1s</em></span><i>→</i><span>▧<small>Final<br>Response</small><em>0.5s</em></span></div><b class="li-total li-bad">Total Latency = 10.5 seconds</b></div>
+      <div class="li-path li-fast"><strong>✓ Faster (Optimized) – Lower Latency</strong><div class="li-parallel"><span>⌕ Vector Search (RAG)<br><small>1s</small></span><span>▤ Database Fetch<br><small>1s</small></span><b>Parallel execution</b></div><div class="li-steps li-short"><span>♙<small>User<br>Query</small></span><i>→</i><span>✺<small>LLM (Fast Model + Streaming)</small><em>2s</em></span><i>→</i><span>▧<small>Streaming Response<br>Starts in ~1–2s</small></span></div><b class="li-total li-good">Total Latency ≈ 2–3 seconds<br><small>(and user sees response gradually)</small></b></div>
+    </div></section>
+  </div>
+  <section class="li-panel li-techniques"><h5><b>3</b> Main Techniques to Reduce Latency (with Examples)</h5><div class="li-tech-grid">
+    <article class="li-tech tone-blue"><h6>3.1 Use Smaller/Faster Models</h6><ul><li>Use small models for simple tasks (e.g., classification, routing).</li><li>Use larger models only when needed.</li></ul><pre><code># Use a small model for simple intent classification
+intent = call_llm(
+    model="gpt-3.5-turbo",
+    prompt="Classify this query"
+)</code></pre></article>
+    <article class="li-tech tone-green"><h6>3.2 Stream Responses</h6><ul><li>Send tokens to the user as they are generated.</li><li>User sees the answer immediately instead of waiting for the full response.</li></ul><pre><code>response = client.chat.completions.create(
+    model="gpt-4o",
+    messages=[...],
+    stream=True
+)
+for chunk in response:
+    print(chunk.choices[0].delta.content,
+          end="", flush=True)</code></pre></article>
+    <article class="li-tech tone-violet"><h6>3.3 Cache Repeated Results</h6><ul><li>Use caching for common questions or frequent RAG results.</li><li>Avoid calling the LLM again for the same request.</li></ul><pre><code>from functools import lru_cache
 
-pass_rate = sum(r["correct"] for r in results) / len(results)
-print(f"Pass rate {pass_rate:.0%}; p95 latency {np.percentile([r['latency'] for r in results], 95):.2f}s")</code></pre></div><div class="callout">Keep the golden set versioned and add a test case for every production failure you find.</div></div></div></details>
-<details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
+@lru_cache(maxsize=1000)
+def get_answer(query):
+    return call_llm(query)
+
+print(get_answer("What is RAG?"))
+# Next time: instant response</code></pre></article>
+    <article class="li-tech tone-amber"><h6>3.4 Reduce Prompt Size (Optimize Context)</h6><ul><li>Send only relevant chunks.</li><li>Use top-k retrieval, reranking and summarization.</li></ul><pre><code># Instead of sending 10 documents
+context = top_k_chunks(
+    query="Magento payment error",
+    k=3  # only relevant chunks
+)
+prompt = build_prompt(context)</code></pre></article>
+    <article class="li-tech tone-rose"><h6>3.5 Optimize RAG / Vector Search</h6><ul><li>Use efficient vector database (e.g., FAISS, Qdrant, Pinecone).</li><li>Use smaller embeddings.</li><li>Use metadata filters to reduce search space.</li></ul><pre><code>import faiss
+
+D, I = index.search(
+    query_embedding,
+    k=3  # fewer, relevant chunks
+)</code></pre></article>
+    <article class="li-tech tone-blue"><h6>3.6 Run Tasks in Parallel</h6><ul><li>Execute independent tasks at the same time (e.g., search, database calls).</li></ul><pre><code>import asyncio
+
+async def get_data():
+    search_task = vector_search()
+    db_task = fetch_from_db()
+    results = await asyncio.gather(
+        search_task, db_task
+    )
+    return results</code></pre></article>
+    <article class="li-tech tone-green"><h6>3.7 Use Async Processing (for Long Tasks)</h6><ul><li>For heavy tasks like report generation or data analysis, run in background.</li><li>Give immediate response and notify when ready.</li></ul><pre><code>from fastapi import BackgroundTasks
+
+def process_report(user_id):
+    # long-running task
+    pass
+
+@app.post("/generate-report")
+async def create_report(background_tasks: BackgroundTasks):
+    background_tasks.add_task(
+        process_report, user_id=123
+    )
+    return {"status": "Processing..."}</code></pre></article>
+  </div></section>
+  <div class="li-bottom">
+    <section class="li-panel"><h5><b>4</b> Latency Reduction Flow (End-to-End)</h5><div class="li-flow"><span>User Query</span><i>→</i><span>Cache Check</span><i>→</i><div><b>Parallel Execution</b><span>Vector Search<br>(Top-k, Optimized) ~1s</span><span>Database / API<br>(Parallel Call) ~1s</span></div><i>→</i><span>LLM<br>(Fast Model + Streaming) ~2s</span><i>→</i><span>Response (Streamed)<br>Starts in ~1–2s</span></div><p class="li-note">Cache hit: return cached response (~0.1s). Cache miss: continue to retrieval and generation.</p></section>
+    <section class="li-panel"><h5><b>5</b> Expected Latency Impact</h5><table class="li-table"><thead><tr><th>Technique</th><th>Latency Impact</th><th>Typical Improvement</th></tr></thead><tbody><tr><td>Smaller/faster models</td><td>↑ High</td><td>30%–50%</td></tr><tr><td>Streaming</td><td>↑ High (perceived)</td><td>User sees output 60% faster</td></tr><tr><td>Caching</td><td>↑ High</td><td>Instant for repeated queries</td></tr><tr><td>Reduce prompt size</td><td>↑ Medium–High</td><td>20%–40%</td></tr><tr><td>Optimized RAG search</td><td>↑ Medium–High</td><td>30%–50%</td></tr><tr><td>Parallel execution</td><td>↑ High</td><td>40%–70%</td></tr><tr><td>Async processing</td><td>↑ Medium</td><td>Better user experience</td></tr></tbody></table><p class="li-note">Improvements are illustrative; benchmark your own workload.</p></section>
+    <section class="li-panel"><h5><b>6</b> Best Practices</h5><ul class="li-checks"><li>Use the right model for the task</li><li>Always stream responses</li><li>Cache common queries and embeddings</li><li>Retrieve only relevant context (top-k)</li><li>Optimize vector search and use filters</li><li>Run independent tasks in parallel</li><li>Use async/background processing for long tasks</li><li>Monitor latency and set SLOs (e.g., &lt; 3 seconds)</li><li>Continuously optimize based on real user data</li></ul></section>
+  </div>
+</div>
+t-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article></div></div></div>
 </section>
 <!-- MODULE 09 -->
