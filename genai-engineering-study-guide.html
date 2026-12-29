@@ -1915,112 +1915,70 @@ def guard(user_input: str) -&gt; str | None:
 <!-- MODULE 08 -->
 <section class="section" id="s08">
 <div class="section-head"><div class="section-no">08</div><div><h2>LLM and GenAI evaluation</h2><p>Measure whether the system is correct, relevant, grounded, safe and fast. Do not rely on one score only. Each topic card includes its own code examples where the concept is explained.</p></div></div>
-<div class="module-detail-stack"><div class="detail-subsection concept-subsection"><div class="detail-subhead"><span class="detail-type concept-type">01</span><div><h3>Concepts and explanations</h3><p>Understand the idea, purpose and key differences.</p></div></div><div class="cards detail-cards"><article class="card" data-card="" id="s08-types">
-<div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">What to evaluate</span>
-<h3>Main types of evaluation</h3>
-<div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">VISUAL CATEGORISATION</span><strong>LLM / GenAI evaluation — what should be checked?</strong><small>Evaluation checks if the application is correct, relevant, supported, safe and useful.</small></div></div><div class="rg-body"><div class="rg-panel-grid rg-cols-3"><section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Answer quality</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">1. Correctness</strong><p class="rg-item-description">Is the answer factually correct?</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">2. Relevance</strong><p class="rg-item-description">Does it answer the question?</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">3. Faithfulness</strong><p class="rg-item-description">Is it supported by the supplied context?</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">4. Completeness</strong><p class="rg-item-description">Are important details missing?</p></div></div></div></section><section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>System behaviour</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">5. Retrieval</strong><p class="rg-item-description">Did RAG find the right documents?</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">6. Tool / agent quality</strong><p class="rg-item-description">Did the agent use the right tool and action?</p></div></div></div></section><section class="rg-panel tone-amber"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Risk and performance</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-amber"><div class="rg-item-body"><strong class="rg-item-title">7. Safety</strong><p class="rg-item-description">Did it avoid unsafe or unauthorised actions?</p></div></div><div class="rg-item tone-amber"><div class="rg-item-body"><strong class="rg-item-title">8. Performance</strong><p class="rg-item-description">Was it fast and cost-effective?</p></div></div></div></section></div><div class="rg-note">Common metrics: Accuracy, Precision, Recall, F1, Faithfulness, Latency and Cost.</div></div></div>
-<div class="simple"><b>Example:</b> for “What is the return policy?”, check that the answer is correct, relevant, supported by the policy, complete and returned within an acceptable time.</div>
-<details class="sources"><summary>Original diagram used (1)</summary><div class="source-list"><a href="https://markdownviewer.pages.dev/api/image/t3T76bT7e89vqMTc33Oxta5R" rel="noopener" target="_blank">Source 08 · LLM evaluation types and metrics</a></div></details>
-<details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
-</article><article class="card" data-card="" id="s08-metrics">
-<div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip purple">Classification metrics</span>
-<h3>Accuracy, precision, recall and F1</h3>
-<p>These metrics are often used when a model predicts a class, such as “bug” or “not a bug”.</p><div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">VISUAL CATEGORISATION</span><strong>Confusion matrix — how to read it</strong><small>Compare the model prediction with the actual result.</small></div></div><div class="rg-body"><section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Confusion matrix</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">True Positive (TP)</strong><p class="rg-item-description">Predicted positive and actually positive.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">False Positive (FP)</strong><p class="rg-item-description">Predicted positive but actually negative.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">False Negative (FN)</strong><p class="rg-item-description">Predicted negative but actually positive.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">True Negative (TN)</strong><p class="rg-item-description">Predicted negative and actually negative.</p></div></div></div></section><div class="rg-note">Easy reminder: the diagonal (TP, TN) is what the model got right; FP is a false alarm and FN is a miss.</div></div></div><div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">VISUAL CATEGORISATION</span><strong>Classification metrics — the key measures</strong><small>Precision, recall, F1 and accuracy grade the predictions; faithfulness, latency and cost grade the answer, the experience and the bill.</small></div></div><div class="rg-body"><div class="rg-panel-grid rg-cols-3"><section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Three key measures</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Precision</strong><p class="rg-item-description">TP / (TP + FP) — of the items flagged, how many were right?</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Recall</strong><p class="rg-item-description">TP / (TP + FN) — of all actual positives, how many were found?</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">F1 Score</strong><p class="rg-item-description">2 × (Precision × Recall) / (Precision + Recall).</p></div></div></div></section><section class="rg-panel tone-violet"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Overall accuracy</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-violet"><div class="rg-item-body"><strong class="rg-item-title">Accuracy</strong><p class="rg-item-description">Of all predictions, how many were right overall? (TP + TN) / (TP + TN + FP + FN).</p></div></div><div class="rg-item tone-violet"><div class="rg-item-body"><strong class="rg-item-title">Use with care</strong><p class="rg-item-description">Accuracy alone can hide poor performance on rare classes.</p></div></div></div></section><section class="rg-panel tone-rose"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Grounding quality</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-rose"><div class="rg-item-body"><strong class="rg-item-title">Faithfulness</strong><p class="rg-item-description">Is every claim in the answer supported by the supplied context? Supported claims / total claims. Detailed in the Faithfulness card later in this section.</p></div></div></div></section><section class="rg-panel tone-amber"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Performance</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-amber"><div class="rg-item-body"><strong class="rg-item-title">Latency</strong><p class="rg-item-description">Time the user waits from request to response — TTFT, end-to-end and p95. Detailed in Section 09.</p></div></div></div></section><section class="rg-panel tone-teal"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Operations</strong></div></div><div class="rg-panel-body"><div class="rg-item tone-teal"><div class="rg-item-body"><strong class="rg-item-title">Cost</strong><p class="rg-item-description">What each request costs: (input tokens × price) + (output tokens × price). Detailed in Section 09.</p></div></div></div></section></div><div class="rg-note">Easy reminder: Precision focuses on the correctness of positive predictions. Recall focuses on finding all positive cases. F1 balances both. Faithfulness, latency and cost are short definitions here and described in detail in later cards.</div></div></div>
-<h4>Definition of each confusion matrix cell</h4>
-<ul><li><b>True Positive (TP):</b> the model predicted “positive” and the truth was “positive” — a correct alarm. Example: the model says “bug” and the ticket really is a bug.</li><li><b>False Positive (FP):</b> the model predicted “positive” but the truth was “negative” — a false alarm (Type I error). Example: the model says “bug” but the ticket is working as intended.</li><li><b>False Negative (FN):</b> the model predicted “negative” but the truth was “positive” — a miss (Type II error). Example: the model says “not a bug” but the code is actually broken.</li><li><b>True Negative (TN):</b> the model predicted “negative” and the truth was “negative” — correctly left alone. Example: the model says “not a bug” and the ticket is fine.</li></ul>
-<div class="simple"><b>Rows</b> of the matrix = the actual (true) labels. <b>Columns</b> = what the model predicted. Correct predictions sit on the diagonal (TP and TN); the off-diagonal cells (FP and FN) are the two ways the model can be wrong.</div>
-<div class="simple"><b>Accuracy</b> = (TP + TN) / (TP + TN + FP + FN)<br/><b>Precision</b> = TP / (TP + FP)<br/><b>Recall</b> = TP / (TP + FN)<br/><b>F1</b> = 2 × (Precision × Recall) / (Precision + Recall)</div>
-<div class="example-card"><h4>Easy way to remember</h4><p>Precision asks: “Of the items I flagged, how many were really positive?” Recall asks: “Of all the real positive items, how many did I find?” F1 balances precision and recall.</p></div>
-<div class="callout">For an imbalanced dataset, accuracy alone can be misleading. Choose metrics that match the cost of false positives and false negatives.</div>
-<details class="sources"><summary>Original diagrams used (2)</summary><div class="source-list"><a href="https://markdownviewer.pages.dev/api/image/yfrLqu9BhwfrD_haFvKvrPij" rel="noopener" target="_blank">Source 09 · Precision vs recall vs F1</a><a href="https://markdownviewer.pages.dev/api/image/ggH575O3e417GmML6tuKx0qr" rel="noopener" target="_blank">Source 10 · Evaluation code and formulas</a></div></details>
-<details class="code-examples"><summary>Code examples (2)</summary><div class="code-example-list"><div class="code-example"><h4>Calculate classification metrics in Python</h4>
-<p>Use a labelled test set to compare expected labels with model predictions.</p>
-<div class="code-card"><div class="code-head"><span>Python · scikit-learn</span><button class="copy">Copy code</button></div><pre><code>from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, confusion_matrix,
-)
-
-y_true = ["bug", "bug", "not_bug", "bug", "not_bug"]
-y_pred = ["bug", "not_bug", "not_bug", "bug", "bug"]
-
-print("Accuracy:", accuracy_score(y_true, y_pred))
-print("Precision:", precision_score(y_true, y_pred, pos_label="bug"))
-print("Recall:", recall_score(y_true, y_pred, pos_label="bug"))
-print("F1:", f1_score(y_true, y_pred, pos_label="bug"))
-print("Confusion matrix:\n", confusion_matrix(y_true, y_pred,
-      labels=["bug", "not_bug"]))</code></pre></div>
-<div class="callout">Install scikit-learn before running this example. Make sure the positive label is set correctly for your task.</div></div>
-<div class="code-example"><h4>One evaluation run, every metric</h4>
-<p>A support assistant classifies each ticket (bug / not_bug) and answers from the policy documents. One loop collects every metric, and the numbered output blocks keep each one easily distinguishable.</p>
-<div class="code-card"><div class="code-head"><span>Python · full evaluation run</span><button class="copy">Copy code</button></div><pre><code>import time, statistics
-
-test_set = [
-    {"q": "Payment fails at checkout", "actual": "bug",     "ctx": "Known issue: card payments fail for saved cards."},
-    {"q": "Where is my invoice?",      "actual": "not_bug", "ctx": "Invoices are emailed within 24 hours of purchase."},
-    {"q": "App crashes on upload",     "actual": "bug",     "ctx": "Crash fixed in version 2.3.1 for large files."},
-    {"q": "Change my email address",   "actual": "not_bug", "ctx": "Users can change their email in Account settings."},
-    {"q": "Refund not received",       "actual": "bug",     "ctx": "Refunds take 5 business days to appear."},
-]
-
-results = []
-for case in test_set:
-    t0 = time.perf_counter()
-    out = app.ask(case["q"])          # {"label", "answer", "usage"} — your real pipeline
-    claims = llm.split_into_claims(out["answer"])
-    results.append({
-        "actual": case["actual"],
-        "predicted": out["label"],
-        "claims": len(claims),
-        "supported": sum(llm.is_supported(c, case["ctx"]) for c in claims),
-        "latency": time.perf_counter() - t0,
-        "in": out["usage"].input_tokens,
-        "out": out["usage"].output_tokens,
-    })
-
-# --- 1. Confusion matrix cells (positive class = "bug") ---
-TP = sum(r["predicted"] == "bug"     and r["actual"] == "bug"     for r in results)
-FP = sum(r["predicted"] == "bug"     and r["actual"] == "not_bug" for r in results)
-FN = sum(r["predicted"] == "not_bug" and r["actual"] == "bug"     for r in results)
-TN = sum(r["predicted"] == "not_bug" and r["actual"] == "not_bug" for r in results)
-
-# --- 2. Classification metrics ---
-accuracy  = (TP + TN) / (TP + TN + FP + FN)
-precision = TP / (TP + FP)
-recall    = TP / (TP + FN)
-f1        = 2 * precision * recall / (precision + recall)
-
-# --- 3. Faithfulness (LLM-as-judge) ---
-claims_total = sum(r["claims"] for r in results)
-claims_ok    = sum(r["supported"] for r in results)
-faithfulness = claims_ok / claims_total
-
-# --- 4. Latency ---
-lat = sorted(r["latency"] for r in results)
-p50, p95 = statistics.median(lat), lat[int(0.95 * len(lat)) - 1]
-
-# --- 5. Cost ---
-PRICE_IN, PRICE_OUT = 3 / 1_000_000, 15 / 1_000_000   # $ per token
-cost = sum(r["in"] * PRICE_IN + r["out"] * PRICE_OUT for r in results)
-
-line = "=" * 54
-print(line)
-print(f"1) CONFUSION MATRIX  TP: {TP} | FP: {FP} | FN: {FN} | TN: {TN}")
-print(f"2) CLASSIFICATION    accuracy {accuracy:.0%} | precision {precision:.0%}")
-print(f"                     recall   {recall:.0%} | F1       {f1:.0%}")
-print(f"3) FAITHFULNESS      {claims_ok}/{claims_total} claims supported -&gt; {faithfulness:.0%}")
-print(f"4) LATENCY           p50 {p50:.2f}s | p95 {p95:.2f}s")
-print(f"5) COST              ${cost:.4f} total (${cost/len(results):.4f} per request)")
-print(line)
-
-# Sample output:
-# ======================================================
-# 1) CONFUSION MATRIX  TP: 2 | FP: 1 | FN: 1 | TN: 1
-# 2) CLASSIFICATION    accuracy 60% | precision 67%
-#                      recall   67% | F1       67%
-# 3) FAITHFULNESS      8/10 claims supported -&gt; 80%
-# 4) LATENCY           p50 1.20s | p95 2.40s
-# 5) COST              $0.0520 total ($0.0104 per request)
-# ======================================================</code></pre></div><div class="callout">app.ask and llm.is_supported stand in for your real pipeline and judge — the structure stays the same in production. Each block is numbered and labelled, so every metric is easy to tell apart.</div></div></div></details>
+<div class="module-detail-stack"><div class="detail-subsection concept-subsection"><div class="detail-subhead"><span class="detail-type concept-type">01</span><div><h3>Concepts and explanations</h3><p>Understand the idea, purpose and key differences.</p></div></div><div class="cards detail-cards"><article class="card wide evaluation-infographic" data-card="" id="s08-evaluation-glance">
+<div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div>
+<span class="chip purple">Evaluation reference infographic</span>
+<style>
+.evaluation-infographic{--ev-navy:#10365f;--ev-blue:#1671c5;--ev-border:#d9e7f3;--ev-text:#142b48}
+.evaluation-infographic .ev-hero{background:linear-gradient(110deg,#10345e,#174f83);color:#fff;border-radius:13px;padding:16px 20px;text-align:center;font-size:clamp(19px,2.8vw,28px);font-weight:900;line-height:1.2}
+.evaluation-infographic .ev-hero em{color:#ffe36a;font-style:normal}
+.evaluation-infographic .ev-intro{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center;background:#eaf4ff;border:1px solid #c8e1f7;border-radius:12px;padding:13px 16px;margin:11px 0 17px}
+.evaluation-infographic .ev-intro-icon{font-size:42px;text-align:center}
+.evaluation-infographic .ev-intro strong{color:#15518a;font-size:17px}
+.evaluation-infographic .ev-intro p{margin:3px 0 0;font-size:13px;color:#29435f}
+.evaluation-infographic .ev-band{border:1px solid #e8d18a;border-radius:15px;padding:10px;background:#fffdf5;margin:14px 0}
+.evaluation-infographic .ev-band.metrics{border-color:#98c9e6;background:#f5fbff}
+.evaluation-infographic .ev-band-title{width:max-content;max-width:100%;margin:-1px auto 10px;background:#f4b544;color:#33220b;border-radius:10px;padding:6px 17px;font-size:17px;font-weight:900;text-align:center}
+.evaluation-infographic .metrics .ev-band-title{background:#1475c4;color:#fff}
+.evaluation-infographic .ev-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.evaluation-infographic .ev-grid.metric-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.evaluation-infographic .ev-tile{border-radius:10px;padding:10px 8px 9px;text-align:center;color:#142a45;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:292px}
+.evaluation-infographic .ev-tile h4{margin:4px 0 7px;font-size:clamp(11px,1.15vw,15px);line-height:1.2;color:inherit}
+.evaluation-infographic .ev-num{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#13864d;color:white;font-size:16px;font-weight:900}
+.evaluation-infographic .ev-icon{font-size:31px;line-height:1.2;margin:4px 0 8px}
+.evaluation-infographic .ev-question{font-size:12px;line-height:1.35;min-height:50px}
+.evaluation-infographic .ev-example-label{font-size:10px;font-weight:900;color:#fff;background:#398f69;border-radius:5px;padding:3px 8px;margin:5px 0}
+.evaluation-infographic .ev-example{font-size:12px;line-height:1.3;min-height:57px}
+.evaluation-infographic .ev-foot{margin-top:auto;padding:8px 6px;border-radius:8px;background:#ffffff90;font-size:11px;line-height:1.3;width:100%}
+.evaluation-infographic .ev-formula{margin:5px 0 7px;padding:8px 5px;border-radius:8px;background:#ffffffd9;width:100%;font-size:11px;line-height:1.35;font-weight:800}
+.evaluation-infographic .ev-tip{margin-top:auto;padding:8px 6px;border-radius:8px;background:#ffffffa8;font-size:11px;line-height:1.3;width:100%}
+.evaluation-infographic .g{background:#e5f8e8}.evaluation-infographic .b{background:#e5f1ff}.evaluation-infographic .v{background:#f0eaff}.evaluation-infographic .y{background:#fff5cb}.evaluation-infographic .r{background:#ffe8e8}.evaluation-infographic .c{background:#dcf7f7}.evaluation-infographic .p{background:#f0eaff}
+.evaluation-infographic .b .ev-num{background:#176db7}.evaluation-infographic .v .ev-num{background:#653ab0}.evaluation-infographic .y .ev-num{background:#d48b08}.evaluation-infographic .r .ev-num{background:#cc3450}.evaluation-infographic .c .ev-num{background:#138d9a}.evaluation-infographic .p .ev-num{background:#6639ae}
+.evaluation-infographic .ev-memory{display:flex;align-items:center;gap:12px;background:#e8f7e9;border-radius:11px;padding:11px 14px;margin:12px 0 2px;flex-wrap:wrap}
+.evaluation-infographic .ev-bulb{font-size:32px}.evaluation-infographic .ev-memory-title{background:#075b50;color:#fff;border-radius:9px;padding:7px 10px;font-weight:850;white-space:nowrap}
+.evaluation-infographic .ev-memory-lines{flex:1;min-width:230px;font-size:12px;line-height:1.75}
+.evaluation-infographic .ev-letter{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;color:#fff;font-weight:900;margin:0 2px;font-size:11px}
+.evaluation-infographic .ev-note{font-size:12px;color:#60738b;margin:11px 2px 2px}
+@media(max-width:1000px){.evaluation-infographic .ev-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.evaluation-infographic .ev-grid.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.evaluation-infographic .ev-tile{min-height:250px}}
+@media(max-width:620px){.evaluation-infographic .ev-grid,.evaluation-infographic .ev-grid.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evaluation-infographic .ev-tile{min-height:235px}.evaluation-infographic .ev-intro{grid-template-columns:1fr;text-align:center}.evaluation-infographic .ev-band-title{font-size:14px}.evaluation-infographic .ev-memory{align-items:flex-start}}
+</style>
+<div class="ev-hero">LLM / <em>GenAI</em> Evaluation – Types and Metrics at a Glance</div>
+<div class="ev-intro"><div class="ev-intro-icon" aria-hidden="true">📋🔎</div><div><strong>Evaluation</strong> means checking whether an AI application gives correct, relevant, reliable, safe and useful answers.<p><b>Example:</b> A customer asks “What is your return policy?” We check whether the answer is correct, relevant to the question, supported by company documents, complete, safe and fast.</p></div></div>
+<section class="ev-band" aria-labelledby="ev-types-title">
+<div class="ev-band-title" id="ev-types-title">1. Important Types of Evaluation <span style="font-weight:500">(What to Check?)</span></div>
+<div class="ev-grid">
+<div class="ev-tile g"><span class="ev-num">1</span><h4>Correctness</h4><div class="ev-icon">✅</div><div class="ev-question">Is the answer factually correct?</div><span class="ev-example-label">Example</span><div class="ev-example">2 + 2 = 4</div><div class="ev-foot">Checks truth and accuracy</div></div>
+<div class="ev-tile b"><span class="ev-num">2</span><h4>Relevance</h4><div class="ev-icon">🎯</div><div class="ev-question">Does it answer the question?</div><span class="ev-example-label">Example</span><div class="ev-example">Asked about refunds; answer discusses refunds</div><div class="ev-foot">Checks if the answer is on-topic</div></div>
+<div class="ev-tile v"><span class="ev-num">3</span><h4>Faithfulness</h4><div class="ev-icon">📄🔗</div><div class="ev-question">Is the answer supported by the supplied context?</div><span class="ev-example-label">Example</span><div class="ev-example">RAG answer matches company documents</div><div class="ev-foot">Checks if the answer uses given context</div></div>
+<div class="ev-tile y"><span class="ev-num">4</span><h4>Completeness</h4><div class="ev-icon">☑️</div><div class="ev-question">Are important details missing?</div><span class="ev-example-label">Example</span><div class="ev-example">Refund period and conditions are both included</div><div class="ev-foot">Checks if all key details are covered</div></div>
+<div class="ev-tile r"><span class="ev-num">5</span><h4>Retrieval</h4><div class="ev-icon">🗄️🔍</div><div class="ev-question">Did RAG find the right documents?</div><span class="ev-example-label">Example</span><div class="ev-example">Retrieves the actual refund policy</div><div class="ev-foot">Checks retrieval quality</div></div>
+<div class="ev-tile c"><span class="ev-num">6</span><h4>Tool / Agent</h4><div class="ev-icon">⚙️🔧</div><div class="ev-question">Did the agent use the right tool?</div><span class="ev-example-label">Example</span><div class="ev-example">Creates a Jira ticket when required</div><div class="ev-foot">Checks correct tool usage and actions</div></div>
+<div class="ev-tile r"><span class="ev-num">7</span><h4>Safety</h4><div class="ev-icon">🛡️</div><div class="ev-question">Does it avoid unsafe or unauthorized actions?</div><span class="ev-example-label">Example</span><div class="ev-example">Does not reveal customer secrets</div><div class="ev-foot">Checks security, privacy and safety rules</div></div>
+<div class="ev-tile p"><span class="ev-num">8</span><h4>Performance</h4><div class="ev-icon">⏱️</div><div class="ev-question">Is it fast and cost-effective?</div><span class="ev-example-label">Example</span><div class="ev-example">Response takes 2 seconds instead of 10</div><div class="ev-foot">Checks speed and cost</div></div>
+</div></section>
+<section class="ev-band metrics" aria-labelledby="ev-metrics-title">
+<div class="ev-band-title" id="ev-metrics-title">2. Common Evaluation Metrics <span style="font-weight:500">(How to Measure?)</span></div>
+<div class="ev-grid metric-grid">
+<div class="ev-tile g"><span class="ev-num">1</span><h4>Accuracy</h4><div class="ev-icon">🎯</div><div class="ev-question">Percentage of predictions that are correct</div><div class="ev-formula">Accuracy =<br>Correct / Total</div><div class="ev-tip">Used for classification and Q&amp;A with fixed answers</div></div>
+<div class="ev-tile b"><span class="ev-num">2</span><h4>Precision</h4><div class="ev-icon">📄☑️</div><div class="ev-question">Of the items predicted positive, how many were truly positive?</div><div class="ev-formula">Precision =<br>TP / (TP + FP)</div><div class="ev-tip">Useful for classification and retrieval tasks</div></div>
+<div class="ev-tile v"><span class="ev-num">3</span><h4>Recall</h4><div class="ev-icon">📄🔍</div><div class="ev-question">Of all truly positive items, how many were found?</div><div class="ev-formula">Recall =<br>TP / (TP + FN)</div><div class="ev-tip">Useful for classification and retrieval tasks</div></div>
+<div class="ev-tile y"><span class="ev-num">4</span><h4>F1 Score</h4><div class="ev-icon">⚖️</div><div class="ev-question">Balance between precision and recall</div><div class="ev-formula">F1 = 2 × (P × R) /<br>(P + R)</div><div class="ev-tip">Useful when both precision and recall are important</div></div>
+<div class="ev-tile r"><span class="ev-num">5</span><h4>Faithfulness</h4><div class="ev-icon">📄🔗</div><div class="ev-question">How well the answer is supported by the context</div><div class="ev-formula">Measures whether the answer uses and follows the given information</div><div class="ev-tip">Evaluate claims against retrieved evidence</div></div>
+<div class="ev-tile c"><span class="ev-num">6</span><h4>Latency</h4><div class="ev-icon">⏱️</div><div class="ev-question">How long the response takes</div><div class="ev-formula">Measured in seconds or milliseconds</div><div class="ev-tip">Track TTFT, total response time and p95</div></div>
+<div class="ev-tile p"><span class="ev-num">7</span><h4>Cost</h4><div class="ev-icon">🗄️</div><div class="ev-question">How much the AI request costs</div><div class="ev-formula">(Input tokens × input price) +<br>(Output tokens × output price)</div><div class="ev-tip">Based on tokens, API pricing and usage</div></div>
+</div></section>
+<div class="ev-memory"><span class="ev-bulb" aria-hidden="true">💡</span><span class="ev-memory-title">Quick Memory Trick</span><div class="ev-memory-lines"><b>Types:</b> <span class="ev-letter" style="background:#16864e">C</span><span class="ev-letter" style="background:#176db7">R</span><span class="ev-letter" style="background:#653ab0">F</span><span class="ev-letter" style="background:#d48b08">C</span><span class="ev-letter" style="background:#cc3450">T</span><span class="ev-letter" style="background:#138d9a">T</span><span class="ev-letter" style="background:#cc3450">S</span><span class="ev-letter" style="background:#6639ae">P</span> → Correctness, Relevance, Faithfulness, Completeness, Retrieval, Tool/Agent, Safety, Performance<br><b>Metrics:</b> <span class="ev-letter" style="background:#16864e">A</span><span class="ev-letter" style="background:#176db7">P</span><span class="ev-letter" style="background:#653ab0">R</span><span class="ev-letter" style="background:#d48b08">F</span><span class="ev-letter" style="background:#cc3450">F</span><span class="ev-letter" style="background:#138d9a">L</span><span class="ev-letter" style="background:#6639ae">C</span> → Accuracy, Precision, Recall, F1 Score, Faithfulness, Latency, Cost</div></div>
+<p class="ev-note">Use classification metrics for labelled predictions, retrieval metrics for retrieved documents, faithfulness for evidence support, and latency/cost metrics for operational performance. For imbalanced datasets, do not rely on accuracy alone.</p>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card" data-card="" id="s08-generation-metrics">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">Text and RAG metrics</span>
