@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A practical guide to 10 RAG chunking methods, Python examples, and model requirements.">
+<title>RAG Chunking Methods — Practical Python Guide</title>
+<style>
+:root{
+  --bg:#f5f7fb;--surface:#fff;--surface-2:#f0f4fa;--text:#172033;--muted:#64748b;
+  --line:#e2e8f0;--accent:#5b5ce2;--accent-2:#e9eaff;--green:#087f5b;--green-bg:#e8f7f1;
+  --amber:#a45b08;--amber-bg:#fff5df;--blue:#1d5fbf;--blue-bg:#eaf2ff;
+  --shadow:0 12px 32px rgba(25,38,70,.07);--radius:18px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{background:radial-gradient(circle at 85% 15%,#7779f0 0,transparent 28%),linear-gradient(125deg,#171b3b,#343a83 65%,#4e55b8);color:white;padding:62px 24px 54px}
+.hero{max-width:1180px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:800;color:#c8ccff}
+h1{font-size:clamp(2.1rem,5vw,3.7rem);line-height:1.08;letter-spacing:-.04em;margin:12px 0 16px;max-width:850px}
+.hero p{max-width:760px;color:#e0e4ff;font-size:1.08rem;margin:0}
+.hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
+.hero-tags span{border:1px solid #ffffff40;background:#ffffff12;border-radius:999px;padding:6px 12px;font-size:.83rem}
+.layout{max-width:1180px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:255px minmax(0,1fr);gap:25px;align-items:start}
+nav{position:sticky;top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow:auto}
+nav h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px}
+nav a{display:block;padding:7px 9px;border-radius:9px;color:#34415b;font-size:.91rem}
+nav a:hover{background:var(--accent-2);text-decoration:none;color:var(--accent)}
+.nav-group{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#929bb0;font-weight:800;margin:15px 8px 5px}
+main{min-width:0}.intro,.section,.method-card,.callout{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.intro{padding:25px 28px;margin-bottom:22px}.intro h2{margin:0 0 8px;font-size:1.35rem}.intro p{margin:0;color:var(--muted)}
+.section{padding:26px 28px;margin:22px 0}.section h2{font-size:1.55rem;letter-spacing:-.025em;margin:0 0 12px}.section h3{font-size:1.08rem;margin:22px 0 8px}
+.section-lead{color:var(--muted);margin-top:-4px}
+.method-card{padding:24px 26px;margin:18px 0;scroll-margin-top:88px}
+.method-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:13px}
+.number{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:var(--accent-2);color:var(--accent);display:grid;place-items:center;font-weight:850}
+.method-head h2{font-size:1.3rem;line-height:1.25;margin:2px 0 4px}
+.method-head p{margin:0;color:var(--muted);font-size:.94rem}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 15px}
+.tag{font-size:.76rem;font-weight:750;border-radius:999px;padding:4px 9px;background:var(--surface-2);color:#4b5870}
+.tag.no{background:var(--green-bg);color:var(--green)}.tag.embed{background:var(--blue-bg);color:var(--blue)}.tag.llm{background:var(--amber-bg);color:var(--amber)}
+ul,ol{padding-left:22px}li{margin:4px 0}
+pre{background:#111827;color:#e5e7eb;padding:18px 19px;border-radius:13px;overflow:auto;font: .86rem/1.62 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;margin:12px 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.inline-code{background:#eef0ff;color:#4145a7;border-radius:5px;padding:2px 5px;font-size:.88em}
+.note{border-left:4px solid var(--accent);background:#f2f2ff;padding:12px 15px;border-radius:0 10px 10px 0;margin:14px 0}
+.note.warn{border-color:#d18a22;background:var(--amber-bg)}.note.good{border-color:#16966d;background:var(--green-bg)}
+table{width:100%;border-collapse:collapse;margin:13px 0;font-size:.92rem}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f5f6fb;color:#48536b;font-size:.79rem;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:999px;padding:3px 8px;font-size:.75rem;font-weight:800;white-space:nowrap}
+.yes{background:var(--green-bg);color:var(--green)}.maybe{background:var(--blue-bg);color:var(--blue)}.nope{background:#f1f3f7;color:#596579}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.flow span{background:var(--surface-2);border:1px solid var(--line);padding:9px 12px;border-radius:10px;font-weight:650;font-size:.88rem}
+.flow b{color:#9aa3b5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.mini{background:var(--surface-2);border-radius:12px;padding:15px}
+.mini h3{margin:0 0 6px}.mini p{margin:0;color:var(--muted);font-size:.9rem}
+footer{max-width:1180px;margin:30px auto 55px;padding:0 20px;color:var(--muted);font-size:.85rem}
+.searchbox{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;margin:0 0 10px;background:#fff}
+.copy-hint{color:#9ca3af;font-size:.75rem;margin-top:-7px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:relative;top:auto;max-height:none}.two-col{grid-template-columns:1fr}}
+@media(max-width:560px){header{padding:42px 19px}.layout{padding:0 12px;margin-top:15px}.section,.intro,.method-card{padding:20px 17px}.method-head h2{font-size:1.15rem}th,td{padding:9px 8px;font-size:.83rem}pre{font-size:.78rem;padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="eyebrow">GenAI Engineering · RAG Fundamentals</div>
+    <h1>RAG Chunking Methods</h1>
+    <p>A practical, categorized guide to 10 chunking strategies, simple Python implementations, and when each method uses Python rules, an embedding model, or an LLM.</p>
+    <div class="hero-tags"><span>10 methods</span><span>Python examples</span><span>Model requirements</span><span>Production guidance</span></div>
+  </div>
+</header>
+
+<div class="layout">
+<nav aria-label="Table of contents">
+  <h2>Contents</h2>
+  <input class="searchbox" id="navSearch" type="search" placeholder="Filter topics…" aria-label="Filter table of contents">
+  <div id="navLinks">
+    <div class="nav-group">Foundations</div>
+    <a href="#overview">What is chunking?</a>
+    <a href="#model-matrix">Model requirements</a>
+    <div class="nav-group">Rule-based methods</div>
+    <a href="#fixed">1. Fixed-size</a>
+    <a href="#overlap">2. Fixed-size + overlap</a>
+    <a href="#recursive">3. Recursive character</a>
+    <a href="#sentence">4. Sentence & paragraph</a>
+    <a href="#markdown">5. Markdown & structure</a>
+    <a href="#hierarchical">7. Parent-child</a>
+    <a href="#code-aware">8. Code-aware</a>
+    <div class="nav-group">Model-assisted methods</div>
+    <a href="#semantic">6. Semantic</a>
+    <a href="#late">9. Late chunking</a>
+    <a href="#agentic">10. Agentic</a>
+    <div class="nav-group">Putting it together</div>
+    <a href="#workflow">RAG workflow</a>
+    <a href="#recommendations">Production recommendations</a>
+    <a href="#revision">Interview revision</a>
+  </div>
+</nav>
+
+<main>
+<section class="intro" id="overview">
+  <h2>What is chunking in RAG?</h2>
+  <p>Chunking is the process of splitting a large document into smaller pieces before indexing it for retrieval. Good chunking helps a RAG system retrieve relevant information without sending an entire document to the language model.</p>
+  <div class="two-col" style="margin-top:16px">
+    <div class="mini"><h3>Why chunk?</h3><p>Improve retrieval precision, manage context-window limits, reduce irrelevant context, and control token usage.</p></div>
+    <div class="mini"><h3>What makes a good chunk?</h3><p>It should contain a coherent piece of information, retain useful context, and preserve source metadata.</p></div>
+  </div>
+</section>
+
+<section class="section" id="model-matrix">
+  <h2>At a glance: which methods use models?</h2>
+  <p class="section-lead">“Embedding model” and “LLM” are different. An embedding model converts text into vectors; an LLM can reason about content and propose chunk boundaries.</p>
+  <table>
+    <thead><tr><th>Method</th><th>Python / rules</th><th>Embedding model</th><th>LLM</th></tr></thead>
+    <tbody>
+      <tr><td>1. Fixed-size</td><td><span class="pill yes">Yes</span></td><td><span class="pill nope">No</span></td><td><span class="pill nope">No</span></td></tr>
+      <tr><td>2. Fixed-size + overlap</td><td><span class="pill yes">Yes</span></td><td><span class="pill nope">No</span></td><td><span class="pill nope">No</span></td></tr>
+      <tr><td>3. Recursive character</td><td><span class="pill yes">Yes</span></td><td><span class="pill nope">No</span></td><td><span class="pill nope">No</span></td></tr>
+      <tr><td>4. Sentence / paragraph</td><td><span class="pill yes">Yes</span></td><td><span class="pill nope">No</span></td><td><span class="pill nope">No</span></td></tr>
+      <tr><td>5. Markdown / structure</td><td><span class="pill yes">Yes</span></td><td><span class="pill nope">No</span></td><td><span class="pill nope">No</span></td></tr>
+      <tr><td>6. Semantic</td><td><span class="pill yes">Yes</span></td><td><span class="pill yes">Required</span></td><td><span class="pill maybe">Optional</span></td></tr>
+      <tr><td>7. Parent-child</td><td><span class="pill yes">Yes</span></td><td><span class="pill maybe">For retrieval</span></td><td><span class="pill nope">Not required</span></td></tr>
+      <tr><td>8. Code-aware</td><td><span class="pill yes">Yes</span></td><td><span class="pill maybe">For retrieval</span></td><td><span class="pill nope">Not required</span></td></tr>
+      <tr><td>9. Late chunking</td><td><span class="pill yes">Yes</span></td><td><span class="pill yes">Required</span></td><td><span class="pill nope">Not required</span></td></tr>
+      <tr><td>10. Agentic</td><td><span class="pill yes">Orchestration</span></td><td><span class="pill maybe">For retrieval</span></td><td><span class="pill yes">Required</span></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Key distinction:</strong> A method may not need an embedding model to split text, but a typical vector-based RAG pipeline will still use embeddings later to index and retrieve chunks.</div>
+</section>
+
+<section class="section">
+  <h2>Category A — Rule-based chunking</h2>
+  <p class="section-lead">These methods use deterministic Python logic, separators, document structure, or parsers. They do not need an LLM to decide where to split.</p>
+</section>
+
+<article class="method-card" id="fixed">
+  <div class="method-head"><div class="number">1</div><div><h2>Fixed-size chunking</h2><p>Split text into pieces of a fixed number of characters.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">Beginner-friendly</span></div>
+  <pre><code>def fixed_size_chunk(text, chunk_size=50):
+    chunks = []
+
+    for i in range(0, len(text), chunk_size):
+        chunks.append(text[i:i + chunk_size])
+
+    return chunks
+
+
+text = "Artificial Intelligence helps machines perform tasks. RAG combines retrieval and generation."
+chunks = fixed_size_chunk(text, chunk_size=50)
+
+for i, chunk in enumerate(chunks, start=1):
+    print(f"Chunk {i}: {chunk}")</code></pre>
+  <ul><li>Easy to implement and predictable.</li><li>Can split a sentence or idea in the middle.</li><li>Useful as a baseline for simple text.</li></ul>
+  <div class="note warn"><strong>Limitation:</strong> This example measures characters, not tokens. Production systems often use token-aware sizing when model context limits matter.</div>
+</article>
+
+<article class="method-card" id="overlap">
+  <div class="method-head"><div class="number">2</div><div><h2>Fixed-size chunking with overlap</h2><p>Split text into fixed-size pieces while repeating a small portion between adjacent chunks.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">Context continuity</span></div>
+  <pre><code>def chunk_with_overlap(text, chunk_size=50, overlap=10):
+    if overlap >= chunk_size:
+        raise ValueError("overlap must be smaller than chunk_size")
+
+    chunks = []
+    step = chunk_size - overlap
+
+    for start in range(0, len(text), step):
+        chunk = text[start:start + chunk_size]
+        if chunk:
+            chunks.append(chunk)
+
+    return chunks
+
+
+text = "Artificial Intelligence helps machines perform tasks. RAG combines retrieval and generation."
+chunks = chunk_with_overlap(text, chunk_size=50, overlap=10)
+
+for i, chunk in enumerate(chunks, start=1):
+    print(f"Chunk {i}: {chunk}")</code></pre>
+  <ul><li>Overlap can preserve context around chunk boundaries.</li><li>Too much overlap creates duplicate content and increases indexing cost.</li><li>Choose overlap by testing retrieval quality rather than assuming a universal value.</li></ul>
+</article>
+
+<article class="method-card" id="recursive">
+  <div class="method-head"><div class="number">3</div><div><h2>Recursive character chunking</h2><p>Try larger, more natural separators first, then fall back to smaller separators when needed.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">General-purpose RAG</span></div>
+  <p>Install the splitter package:</p>
+  <pre><code>pip install langchain-text-splitters</code></pre>
+  <pre><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+text = """
+Artificial Intelligence is a technology.
+
+Machine Learning is a branch of AI.
+Deep Learning uses neural networks.
+
+RAG combines retrieval and generation.
+"""
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=100,
+    chunk_overlap=20,
+    separators=["\\n\\n", "\\n", ". ", " ", ""]
+)
+
+chunks = splitter.split_text(text)
+
+for i, chunk in enumerate(chunks, start=1):
+    print(f"Chunk {i}: {chunk}")</code></pre>
+  <p><strong>Typical separator order:</strong></p>
+  <ol><li>Paragraph boundary: <code class="inline-code">\n\n</code></li><li>Line boundary: <code class="inline-code">\n</code></li><li>Sentence-like boundary: <code class="inline-code">. </code></li><li>Space between words.</li><li>Individual characters as a last resort.</li></ol>
+  <div class="note good"><strong>Practical starting point:</strong> A strong baseline for general-purpose text RAG. Evaluate chunk size and overlap on your own documents.</div>
+</article>
+
+<article class="method-card" id="sentence">
+  <div class="method-head"><div class="number">4</div><div><h2>Sentence and paragraph chunking</h2><p>Use sentence or paragraph boundaries instead of cutting at arbitrary positions.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">Readable text</span></div>
+  <h3>A. Sentence-based chunking</h3>
+  <pre><code>import re
+
+def sentence_chunking(text):
+    sentences = re.split(r'(?&lt;=[.!?])\\s+', text.strip())
+    return [sentence for sentence in sentences if sentence]
+
+
+text = """
+AI is transforming industries.
+Machine Learning is a branch of AI.
+RAG improves LLM responses.
+"""
+
+for chunk in sentence_chunking(text):
+    print(chunk)</code></pre>
+  <h3>B. Paragraph-based chunking</h3>
+  <pre><code>def paragraph_chunking(text):
+    return [
+        paragraph.strip()
+        for paragraph in text.split("\\n\\n")
+        if paragraph.strip()
+    ]
+
+
+text = """Artificial Intelligence is a technology.
+
+Machine Learning is a branch of AI.
+
+RAG combines retrieval and generation."""
+
+for chunk in paragraph_chunking(text):
+    print(chunk)</code></pre>
+  <div class="note warn"><strong>Note:</strong> Regex sentence splitting is a simple demonstration. Abbreviations, decimal numbers, multilingual text, and unusual punctuation need a more robust sentence tokenizer.</div>
+</article>
+
+<article class="method-card" id="markdown">
+  <div class="method-head"><div class="number">5</div><div><h2>Markdown and structure-based chunking</h2><p>Split by headings and sections, preserving the document hierarchy as metadata.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">Documentation / knowledge bases</span></div>
+  <pre><code>pip install langchain-text-splitters</code></pre>
+  <pre><code>from langchain_text_splitters import MarkdownHeaderTextSplitter
+
+markdown_text = """
+# Artificial Intelligence
+
+AI enables machines to perform intelligent tasks.
+
+## Machine Learning
+
+ML allows machines to learn from data.
+
+## Deep Learning
+
+DL uses neural networks.
+
+# RAG
+
+RAG combines retrieval and generation.
+
+## Retrieval
+
+Find relevant documents.
+"""
+
+headers_to_split_on = [
+    ("#", "Header 1"),
+    ("##", "Header 2")
+]
+
+splitter = MarkdownHeaderTextSplitter(
+    headers_to_split_on=headers_to_split_on
+)
+
+chunks = splitter.split_text(markdown_text)
+
+for chunk in chunks:
+    print("Content:", chunk.page_content)
+    print("Metadata:", chunk.metadata)
+    print("---")</code></pre>
+  <p>Example metadata can look like:</p>
+  <pre><code>{
+    "Header 1": "Artificial Intelligence",
+    "Header 2": "Machine Learning"
+}</code></pre>
+  <ul><li>Useful for Markdown, HTML, manuals, and technical documentation.</li><li>Heading metadata helps identify where a chunk came from.</li><li>For HTML, use an HTML-aware parser; for PDFs, first extract layout and section information.</li></ul>
+</article>
+
+<section class="section">
+  <h2>Category B — Model-assisted and advanced chunking</h2>
+  <p class="section-lead">These methods use embeddings for semantic context, or an LLM to make content-aware decisions. Some advanced methods still use deterministic rules for the actual boundaries.</p>
+</section>
+
+<article class="method-card" id="semantic">
+  <div class="method-head"><div class="number">6</div><div><h2>Semantic chunking</h2><p>Group sentences by meaning and create a new chunk when semantic similarity drops.</p></div></div>
+  <div class="tags"><span class="tag embed">Embedding model required</span><span class="tag no">LLM not required</span><span class="tag">Topic-aware</span></div>
+  <pre><code>pip install sentence-transformers numpy</code></pre>
+  <pre><code>import numpy as np
+from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+sentences = [
+    "Python is a programming language.",
+    "Python supports object-oriented programming.",
+    "Machine learning uses training data.",
+    "Neural networks are used in deep learning.",
+    "RAG combines retrieval with generation."
+]
+
+embeddings = model.encode(sentences, normalize_embeddings=True)
+
+chunks = []
+current_chunk = [sentences[0]]
+
+for i in range(1, len(sentences)):
+    similarity = np.dot(embeddings[i - 1], embeddings[i])
+
+    if similarity &lt; 0.45:
+        chunks.append(current_chunk)
+        current_chunk = []
+
+    current_chunk.append(sentences[i])
+
+chunks.append(current_chunk)
+
+for i, chunk in enumerate(chunks, start=1):
+    print(f"Chunk {i}:")
+    print(" ".join(chunk))</code></pre>
+  <ol><li>Split the document into sentences.</li><li>Generate an embedding for each sentence.</li><li>Compare adjacent sentence embeddings.</li><li>Start a new chunk when similarity falls below a chosen threshold.</li></ol>
+  <div class="note warn"><strong>Threshold caution:</strong> 0.45 is illustrative, not a universal setting. Tune it for the embedding model, language, content, and evaluation dataset. Adjacent-sentence similarity is a simple baseline; production semantic chunkers may use buffered context and percentile or standard-deviation breakpoints.</div>
+</article>
+
+<article class="method-card" id="hierarchical">
+  <div class="method-head"><div class="number">7</div><div><h2>Hierarchical / parent-child chunking</h2><p>Create large parent sections and smaller child chunks linked by a parent ID.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM for splitting</span><span class="tag maybe">Embeddings for child retrieval</span><span class="tag">Context preservation</span></div>
+  <pre><code>def parent_child_chunking(text, parent_size=150, child_size=50):
+    parents = []
+    children = []
+
+    for i in range(0, len(text), parent_size):
+        parent = text[i:i + parent_size]
+        parent_id = len(parents)
+
+        parents.append({
+            "id": parent_id,
+            "text": parent
+        })
+
+        for j in range(0, len(parent), child_size):
+            children.append({
+                "parent_id": parent_id,
+                "text": parent[j:j + child_size]
+            })
+
+    return parents, children
+
+
+text = (
+    "Artificial Intelligence enables machines to perform tasks. "
+    "Machine Learning is a branch of AI. Deep Learning uses neural networks. "
+    "RAG combines retrieval and generation to improve LLM responses."
+)
+
+parents, children = parent_child_chunking(text)
+
+print("PARENTS:", parents)
+print("CHILDREN:", children)</code></pre>
+  <p><strong>Typical retrieval flow:</strong></p>
+  <ol><li>Create parent chunks and smaller child chunks.</li><li>Embed and index child chunks.</li><li>Retrieve the most relevant child chunks for a query.</li><li>Use each child's parent ID to fetch its parent text.</li><li>Pass the selected parent context (or a controlled parent window) to the LLM.</li></ol>
+  <div class="note">This is a simplified character-based demonstration. In a real system, create parent and child boundaries that respect paragraphs, sections, and token limits.</div>
+</article>
+
+<article class="method-card" id="code-aware">
+  <div class="method-head"><div class="number">8</div><div><h2>Code-aware chunking</h2><p>Split source code by syntax units such as functions, classes, and methods.</p></div></div>
+  <div class="tags"><span class="tag no">No LLM</span><span class="tag no">No embedding model for splitting</span><span class="tag">Code repositories</span></div>
+  <pre><code>import ast
+
+code = """
+def add(a, b):
+    return a + b
+
+def subtract(a, b):
+    return a - b
+
+class Calculator:
+    def multiply(self, a, b):
+        return a * b
+"""
+
+tree = ast.parse(code)
+lines = code.splitlines()
+chunks = []
+
+for node in tree.body:
+    if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+        start = node.lineno
+        end = node.end_lineno
+        chunk = "\\n".join(lines[start - 1:end])
+        chunks.append(chunk)
+
+for i, chunk in enumerate(chunks, start=1):
+    print(f"Chunk {i}:")
+    print(chunk)
+    print("---")</code></pre>
+  <ul><li>Python AST understands Python syntax and identifies top-level functions and classes.</li><li>For JavaScript, Java, PHP, and other languages, use language-specific parsers or Tree-sitter.</li><li>Production code retrieval should preserve file path, symbol name, language, and repository/version metadata.</li></ul>
+  <div class="note warn"><strong>Implementation detail:</strong> The example extracts top-level definitions. A production parser may also need to handle decorators, nested methods, imports, docstrings, and oversized functions.</div>
+</article>
+
+<article class="method-card" id="late">
+  <div class="method-head"><div class="number">9</div><div><h2>Late chunking</h2><p>Encode a longer document with a contextual embedding model first, then pool token embeddings into chunk embeddings.</p></div></div>
+  <div class="tags"><span class="tag embed">Contextual embedding model required</span><span class="tag no">LLM not required</span><span class="tag">Advanced retrieval</span></div>
+  <div class="two-col">
+    <div class="mini"><h3>Conventional chunking</h3><p>Split document → embed each chunk independently. Each chunk has less access to surrounding context.</p></div>
+    <div class="mini"><h3>Late chunking</h3><p>Encode longer context → select token ranges → pool token embeddings for each chunk.</p></div>
+  </div>
+  <pre><code>pip install transformers torch</code></pre>
+  <pre><code>import torch
+from transformers import AutoTokenizer, AutoModel
+
+model_name = "jinaai/jina-embeddings-v2-base-en"
+
+tokenizer = AutoTokenizer.from_pretrained(
+    model_name,
+    trust_remote_code=True
+)
+model = AutoModel.from_pretrained(
+    model_name,
+    trust_remote_code=True
+)
+
+text = (
+    "Python is a programming language. "
+    "Machine learning uses data. "
+    "RAG combines retrieval and generation."
+)
+
+# Tokenize the full text and retain character offsets
+inputs = tokenizer(
+    text,
+    return_tensors="pt",
+    return_offsets_mapping=True,
+    truncation=True,
+    max_length=512
+)
+offsets = inputs.pop("offset_mapping")[0]
+
+# Encode the full document once
+with torch.no_grad():
+    outputs = model(**inputs)
+
+token_embeddings = outputs.last_hidden_state[0]
+
+# Example character ranges; real systems should derive boundaries
+boundaries = [(0, 35), (35, 65), (65, len(text))]
+chunk_embeddings = []
+
+for start, end in boundaries:
+    token_indices = [
+        i for i, (s, e) in enumerate(offsets.tolist())
+        if e &gt; start and s &lt; end and e &gt; s
+    ]
+
+    if not token_indices:
+        continue
+
+    chunk_vector = token_embeddings[token_indices].mean(dim=0)
+    chunk_vector = torch.nn.functional.normalize(chunk_vector, dim=0)
+    chunk_embeddings.append(chunk_vector)
+
+print("Chunk embeddings:", len(chunk_embeddings))</code></pre>
+  <div class="note warn"><strong>Important:</strong> This is an educational sketch. Confirm the model's supported context length, special-token handling, attention masks, output format, and pooling behavior. The selected model must expose contextual token-level embeddings; ordinary sentence-embedding APIs may only return pooled vectors.</div>
+</article>
+
+<article class="method-card" id="agentic">
+  <div class="method-head"><div class="number">10</div><div><h2>Agentic chunking</h2><p>Ask an LLM to identify meaningful topic boundaries and organize a document into coherent chunks.</p></div></div>
+  <div class="tags"><span class="tag llm">LLM required</span><span class="tag">Content-aware decisions</span><span class="tag">Higher processing cost</span></div>
+  <pre><code>pip install langchain langchain-openai</code></pre>
+  <pre><code>from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+
+llm = ChatOpenAI(
+    model="gpt-4.1-mini",
+    temperature=0
+)
+
+prompt = ChatPromptTemplate.from_template("""
+You are a document chunking expert.
+
+Split the document into meaningful, coherent chunks.
+
+Rules:
+1. Keep related information together.
+2. Do not break explanations unnecessarily.
+3. Preserve important context.
+4. Each chunk should cover one meaningful topic.
+5. Do not omit or invent information.
+
+Return the chunks as a numbered list.
+
+Document:
+{document}
+""")
+
+document = """
+Python is a programming language.
+
+Machine learning is a branch of AI.
+
+RAG combines retrieval and generation.
+
+Vector databases store embeddings.
+"""
+
+chain = prompt | llm
+result = chain.invoke({"document": document})
+
+print(result.content)</code></pre>
+  <ol><li>Send the document and chunking instructions to the LLM.</li><li>The LLM identifies topics and proposes boundaries.</li><li>Validate that all source content is represented and in the correct order.</li><li>Store chunks with source references and offsets.</li><li>Embed the resulting chunks for vector retrieval.</li></ol>
+  <div class="note warn"><strong>Production safeguards:</strong> Prefer structured JSON output, validate coverage and ordering, enforce chunk-size limits, preserve source offsets, and handle long documents through staged processing. LLM-generated boundaries can omit, duplicate, or rewrite source content if not validated.</div>
+</article>
+
+<section class="section" id="workflow">
+  <h2>How chunking fits into a production RAG pipeline</h2>
+  <p class="section-lead">Chunking is one stage of ingestion. It is followed by metadata enrichment, embedding, indexing, retrieval, and answer generation.</p>
+  <div class="flow">
+    <span>Document ingestion</span><b>→</b><span>Parsing & cleaning</span><b>→</b><span>Chunking</span><b>→</b><span>Metadata</span><b>→</b><span>Embeddings</span><b>→</b><span>Vector database</span><b>→</b><span>Retrieval</span><b>→</b><span>Reranking</span><b>→</b><span>LLM answer</span>
+  </div>
+  <h3>Useful metadata to preserve</h3>
+  <ul><li><code class="inline-code">document_id</code> and source file name or URL</li><li><code class="inline-code">page_number</code> or source offsets</li><li><code class="inline-code">section_title</code> and heading path</li><li><code class="inline-code">parent_id</code> for hierarchical retrieval</li><li>Access-control or tenant metadata where applicable</li><li>Document version and ingestion timestamp</li></ul>
+</section>
+
+<section class="section" id="recommendations">
+  <h2>Production recommendations</h2>
+  <table>
+    <thead><tr><th>Application</th><th>Good starting approach</th></tr></thead>
+    <tbody>
+      <tr><td>General PDF / text chatbot</td><td>Recursive splitting with measured overlap</td></tr>
+      <tr><td>Technical documentation</td><td>Structure-based splitting, with recursive fallback for oversized sections</td></tr>
+      <tr><td>Enterprise knowledge base</td><td>Structure-aware chunks; test parent-child retrieval where context is lost</td></tr>
+      <tr><td>Customer support assistant</td><td>FAQ / heading-aware chunks, metadata, and retrieval evaluation</td></tr>
+      <tr><td>Research papers</td><td>Section-aware and hierarchical chunking</td></tr>
+      <tr><td>Code assistant</td><td>Syntax-aware chunks with file and symbol metadata</td></tr>
+      <tr><td>Topic-heavy content</td><td>Evaluate semantic chunking against a simpler baseline</td></tr>
+      <tr><td>Context-sensitive embedding search</td><td>Test late chunking with a compatible model</td></tr>
+      <tr><td>Complex, irregular documents</td><td>Consider agentic chunking with strict validation</td></tr>
+    </tbody>
+  </table>
+  <div class="note good"><strong>Practical advice:</strong> Start with a simple, reproducible baseline. Compare chunking strategies using a representative set of questions and measure retrieval quality, answer quality, latency, and cost. More sophisticated chunking is not automatically better.</div>
+  <h3>Starter parameters to experiment with</h3>
+  <table>
+    <thead><tr><th>Parameter</th><th>Initial experiment</th><th>Reminder</th></tr></thead>
+    <tbody>
+      <tr><td>Chunk size</td><td>About 300–800 tokens</td><td>Adjust to content and model limits.</td></tr>
+      <tr><td>Overlap</td><td>About 10–20% of chunk size</td><td>Too much creates duplicate retrieval.</td></tr>
+      <tr><td>Top-K</td><td>Try 3, 5, and 10</td><td>Evaluate with reranking if needed.</td></tr>
+      <tr><td>Metadata</td><td>Source, page, section, IDs</td><td>Preserve traceability and filtering.</td></tr>
+    </tbody>
+  </table>
+  <p class="copy-hint">These are experimental starting points, not universal best settings or guaranteed production values.</p>
+</section>
+
+<section class="section" id="revision">
+  <h2>Interview revision</h2>
+  <h3>Which methods use an LLM?</h3>
+  <p><strong>Agentic chunking</strong> explicitly uses an LLM to reason about content and propose chunk boundaries. Semantic chunking typically uses an embedding model rather than an LLM. Late chunking uses contextual token embeddings from a compatible embedding model.</p>
+  <h3>Why is recursive chunking a useful baseline?</h3>
+  <p>It tries to split at larger natural boundaries, such as paragraphs and lines, before falling back to smaller separators. This often produces more readable chunks than cutting at fixed character positions.</p>
+  <h3>What should be evaluated?</h3>
+  <ul><li>Are the correct source chunks retrieved for each question?</li><li>Does each chunk contain enough context to answer?</li><li>Are relevant facts split across boundaries?</li><li>Are duplicates or irrelevant chunks being retrieved?</li><li>What are the indexing cost, query latency, and token cost?</li></ul>
+  <div class="note good"><strong>Suggested learning sequence:</strong> Implement recursive chunking first, then parent-child chunking, then semantic chunking. Explore late and agentic chunking after you can measure a baseline.</div>
+</section>
+</main>
+</div>
+<footer>RAG Chunking Methods · Practical Python learning notes · Review code and model compatibility before production use.</footer>
+<script>
+const search = document.getElementById('navSearch');
+const links = [...document.querySelectorAll('#navLinks a')];
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  links.forEach(link => {
+    link.style.display = link.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-group').forEach(group => {
+    let next = group.nextElementSibling, visible = false;
+    while (next && !next.classList.contains('nav-group')) {
+      if (next.tagName === 'A' && next.style.display !== 'none') visible = true;
+      next = next.nextElementSibling;
+    }
+    group.style.display = visible ? 'block' : 'none';
+  });
+});
+</script>
+</body>
+</html>
