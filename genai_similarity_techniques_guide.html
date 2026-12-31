@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Similarity Techniques in AI — Simple Guide with Python</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#5d687b;--accent:#315efb;--border:#e3e8f1;--code:#101827;--green:#13845b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#172554,#315efb);color:#fff;padding:54px 22px}
+header .wrap,main{max-width:980px;margin:auto}
+header h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:0 0 12px}
+header p{max-width:720px;margin:0;color:#e3eaff;font-size:1.08rem}
+main{padding:28px 18px 64px}
+section,.callout{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 5px 18px rgba(25,40,75,.04)}
+h2{font-size:1.55rem;margin:0 0 12px}
+h3{font-size:1.16rem;margin:20px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted)}
+.tag{display:inline-block;background:#eaf0ff;color:#2448c7;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.tag.green{background:#e8f7f0;color:#08734b}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.94rem}
+th,td{padding:11px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:#f0f3fa}
+pre{background:var(--code);color:#e8eefc;padding:17px;border-radius:12px;overflow:auto;font-size:.9rem;line-height:1.55}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+:not(pre)>code{background:#eef1f7;padding:2px 5px;border-radius:5px}
+.formula{background:#f4f7ff;border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;font-family:Georgia,serif;font-size:1.1rem;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mini{background:#f7f9fd;border:1px solid var(--border);border-radius:12px;padding:15px}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.flow span{background:#edf2ff;border:1px solid #d7e1ff;padding:12px 15px;border-radius:10px;font-weight:650;text-align:center}
+.flow b{color:var(--accent);font-size:1.2rem}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){section,.callout{padding:18px}table{font-size:.86rem}th,td{padding:8px}}
+
+/* Interactive learning features */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 18px}
+.toolbar-inner{max-width:980px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:210px}
+.search-wrap input{width:100%;padding:12px 14px 12px 40px;border:1px solid #cfd7e6;border-radius:10px;font:inherit;background:#fff;color:var(--text)}
+.search-wrap .search-icon{position:absolute;left:13px;top:9px;color:#65718a;font-size:1.2rem}
+.toolbar button,.bookmark-btn{border:1px solid #cfd7e6;background:#fff;color:#26334d;border-radius:10px;padding:10px 13px;font:inherit;font-weight:650;cursor:pointer}
+.toolbar button:hover,.bookmark-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toolbar button.active{background:#eaf0ff;border-color:#9eb5ff;color:#2448c7}
+#searchStatus{width:100%;font-size:.85rem;color:var(--muted);margin-top:-4px}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.section-head h2{flex:1}
+.bookmark-btn{white-space:nowrap;font-size:.84rem;padding:7px 10px}
+.bookmark-btn[aria-pressed="true"]{background:#fff6d8;border-color:#edc75a;color:#775400}
+.diagram{margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:13px;background:#fbfcff}
+.diagram svg{display:block;width:100%;height:auto;max-height:300px}
+.diagram figcaption{font-size:.86rem;color:var(--muted);margin-top:8px;text-align:center}
+.no-results{display:none;text-align:center;padding:28px;background:#fff;border:1px dashed #b9c4d8;border-radius:14px;color:var(--muted)}
+section[hidden]{display:none!important}
+@media(max-width:560px){.toolbar-inner{align-items:stretch}.toolbar button{flex:1}.section-head{display:block}.bookmark-btn{margin:0 0 10px}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Similarity Techniques in AI</h1>
+    <p>A simple, practical guide to cosine similarity, vector distances, text matching and how these methods are used in Machine Learning, NLP and RAG—with Python examples.</p>
+  </div>
+</header>
+
+<nav class="toolbar" aria-label="Guide tools">
+  <div class="toolbar-inner">
+    <label class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="guideSearch" type="search" placeholder="Search topics, formulas or code..." aria-label="Search this guide">
+    </label>
+    <button id="showAllBtn" type="button" class="active">All topics</button>
+    <button id="bookmarksBtn" type="button">★ Bookmarks <span id="bookmarkCount">0</span></button>
+    <div id="searchStatus" role="status">Search across the guide or bookmark sections to revisit them later.</div>
+  </div>
+</nav>
+
+<main>
+<section>
+<div class="section-head"><h2>1. What is similarity in AI?</h2><button class="bookmark-btn" type="button" data-bookmark="section-1" aria-pressed="false">☆ Bookmark</button></div>
+<p>Similarity tells us how alike two pieces of data are. For example:</p>
+<ul>
+<li>Sentence A: “I want to learn Python.”</li>
+<li>Sentence B: “I want to study Python programming.”</li>
+</ul>
+<p>An AI system can turn these sentences into numerical representations and compare them. Different techniques compare data in different ways: some measure direction, some measure distance, and others compare words or characters.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>2. Common similarity and distance techniques</h2><button class="bookmark-btn" type="button" data-bookmark="section-2" aria-pressed="false">☆ Bookmark</button></div>
+<table>
+<thead><tr><th>Technique</th><th>Simple explanation</th><th>Common use</th></tr></thead>
+<tbody>
+<tr><td>Cosine similarity</td><td>Compares the direction of two vectors.</td><td>RAG, embeddings, semantic search</td></tr>
+<tr><td>Euclidean distance</td><td>Measures straight-line distance between points.</td><td>KNN, clustering, ML</td></tr>
+<tr><td>Manhattan distance</td><td>Adds coordinate differences, like travelling along city blocks.</td><td>KNN, clustering</td></tr>
+<tr><td>Dot product</td><td>Multiplies matching vector values and adds them; depends on direction and magnitude.</td><td>Neural networks, vector retrieval</td></tr>
+<tr><td>Jaccard similarity</td><td>Compares shared items with all unique items in two sets.</td><td>Keyword and set comparison</td></tr>
+<tr><td>Hamming distance</td><td>Counts positions that differ in equal-length sequences.</td><td>Binary data, error detection</td></tr>
+<tr><td>Pearson correlation</td><td>Measures how strongly two variables follow a linear relationship.</td><td>Data analysis, recommendations</td></tr>
+<tr><td>Minkowski distance</td><td>A general distance formula that includes Euclidean and Manhattan distance as special cases.</td><td>ML, KNN</td></tr>
+<tr><td>Edit distance</td><td>Counts the minimum insertions, deletions and substitutions needed to change one string into another.</td><td>Spell checking, NLP</td></tr>
+<tr><td>Overlap coefficient</td><td>Measures how much the smaller set overlaps the larger set.</td><td>Entity and set matching</td></tr>
+</tbody>
+</table>
+
+<figure class="diagram">
+<svg viewBox="0 0 620 190" role="img" aria-label="Conceptual comparison of high similarity and low distance">
+  <text x="20" y="28" fill="#172033" font-size="16" font-weight="700">Similarity score</text>
+  <rect x="20" y="43" width="560" height="22" rx="11" fill="#e7ebf3"/>
+  <rect x="20" y="43" width="490" height="22" rx="11" fill="#315efb"/>
+  <text x="520" y="60" fill="#172033" font-size="14">High</text>
+  <text x="20" y="105" fill="#172033" font-size="16" font-weight="700">Distance</text>
+  <rect x="20" y="120" width="560" height="22" rx="11" fill="#e7ebf3"/>
+  <rect x="20" y="120" width="90" height="22" rx="11" fill="#13845b"/>
+  <text x="120" y="137" fill="#172033" font-size="14">Low</text>
+</svg>
+<figcaption>General reading rule: similarity scores are usually better when higher; distance measures are usually better when lower.</figcaption>
+</figure>
+
+<p class="note"><strong>Important distinction:</strong> Cosine similarity and Jaccard similarity are similarity scores (higher generally means more alike). Euclidean, Manhattan, Hamming and edit distance are distance measures (lower generally means more alike).</p>
+</section>
+
+<section>
+<span class="tag green">Very important for RAG and GenAI</span>
+<div class="section-head"><h2>3. Cosine similarity</h2><button class="bookmark-btn" type="button" data-bookmark="section-3" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> It measures the angle between two vectors rather than their physical distance. If two arrows point in nearly the same direction, their cosine similarity is high.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 620 250" role="img" aria-label="Two vectors from the origin with a small angle between them">
+  <defs><marker id="arrA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#315efb"/></marker><marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#13845b"/></marker></defs>
+  <line x1="70" y1="205" x2="570" y2="205" stroke="#aab4c5" stroke-width="2"/>
+  <line x1="70" y1="205" x2="70" y2="25" stroke="#aab4c5" stroke-width="2"/>
+  <path d="M70 205 L490 70" stroke="#315efb" stroke-width="5" marker-end="url(#arrA)"/>
+  <path d="M70 205 L500 130" stroke="#13845b" stroke-width="5" marker-end="url(#arrB)"/>
+  <path d="M155 178 Q160 150 190 146" fill="none" stroke="#e19a22" stroke-width="3"/>
+  <text x="300" y="105" fill="#315efb" font-size="17" font-weight="700">Vector A</text>
+  <text x="320" y="155" fill="#13845b" font-size="17" font-weight="700">Vector B</text>
+  <text x="178" y="170" fill="#a56b08" font-size="16">θ</text>
+  <text x="54" y="225" fill="#65718a" font-size="13">Origin</text>
+  <text x="555" y="225" fill="#65718a" font-size="13">x</text>
+  <text x="48" y="25" fill="#65718a" font-size="13">y</text>
+</svg>
+<figcaption>Cosine similarity compares the angle (θ) between vectors. A smaller angle means a higher cosine similarity.</figcaption>
+</figure>
+
+<div class="formula">cosine(A, B) = (A · B) / (||A|| × ||B||)</div>
+<table><tr><th>Score</th><th>Interpretation</th></tr>
+<tr><td>1</td><td>Same direction</td></tr><tr><td>Near 1</td><td>Strong directional similarity</td></tr>
+<tr><td>0</td><td>Perpendicular directions</td></tr><tr><td>-1</td><td>Opposite directions</td></tr></table>
+<pre><code>import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+
+A = [1, 2, 3]
+B = [2, 4, 6]
+
+score = cosine_similarity([A], [B])[0][0]
+print(score)  # 1.0</code></pre>
+<p>B is twice A, so both vectors point in exactly the same direction. Cosine similarity is 1.0.</p>
+<p><strong>Used in:</strong> RAG retrieval, semantic search, sentence embeddings and recommendations.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>4. Euclidean distance</h2><button class="bookmark-btn" type="button" data-bookmark="section-4" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> The shortest straight-line distance between two points.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 620 250" role="img" aria-label="Euclidean straight-line distance and Manhattan grid path between two points">
+  <line x1="70" y1="210" x2="570" y2="210" stroke="#aab4c5" stroke-width="2"/>
+  <line x1="70" y1="210" x2="70" y2="25" stroke="#aab4c5" stroke-width="2"/>
+  <path d="M140 175 L440 55" stroke="#315efb" stroke-width="5" stroke-linecap="round"/>
+  <path d="M140 175 L440 175 L440 55" stroke="#13845b" stroke-width="5" stroke-dasharray="8 5" fill="none"/>
+  <circle cx="140" cy="175" r="6" fill="#172554"/><circle cx="440" cy="55" r="6" fill="#172554"/>
+  <text x="105" y="195" fill="#172554" font-size="15">A</text><text x="450" y="52" fill="#172554" font-size="15">B</text>
+  <text x="240" y="95" fill="#315efb" font-size="16" font-weight="700">Euclidean</text>
+  <text x="300" y="195" fill="#13845b" font-size="16" font-weight="700">Manhattan path</text>
+</svg>
+<figcaption>Euclidean distance follows the straight line; Manhattan distance follows horizontal and vertical segments.</figcaption>
+</figure>
+
+<div class="formula">d(A, B) = √[Σ (Aᵢ − Bᵢ)²]</div>
+<pre><code>import numpy as np
+
+A = np.array([1, 2, 3])
+B = np.array([2, 4, 6])
+
+distance = np.linalg.norm(A - B)
+print(distance)  # 3.74165738677</code></pre>
+<p>A smaller distance means the points are closer. It is used in KNN, clustering and computer vision.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>5. Manhattan distance</h2><button class="bookmark-btn" type="button" data-bookmark="section-5" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Add the absolute differences between coordinates. Imagine travelling through city streets where you move horizontally and vertically rather than diagonally.</p>
+<div class="formula">d(A, B) = Σ |Aᵢ − Bᵢ|</div>
+<pre><code>import numpy as np
+
+A = np.array([1, 2, 3])
+B = np.array([2, 4, 6])
+
+distance = np.sum(np.abs(A - B))
+print(distance)  # 6</code></pre>
+<p>Used in KNN, clustering and some high-dimensional data applications.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>6. Dot product</h2><button class="bookmark-btn" type="button" data-bookmark="section-6" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Multiply corresponding vector values and add the results. Unlike cosine similarity, the raw dot product is affected by vector magnitude as well as direction.</p>
+<div class="formula">A · B = Σ AᵢBᵢ</div>
+<pre><code>import numpy as np
+
+A = np.array([1, 2, 3])
+B = np.array([2, 4, 6])
+
+result = np.dot(A, B)
+print(result)  # 28</code></pre>
+<p>Calculation: (1 × 2) + (2 × 4) + (3 × 6) = 2 + 8 + 18 = 28.</p>
+<div class="callout"><strong>Dot product vs cosine similarity</strong><ul><li>Dot product considers vector direction and magnitude.</li><li>Cosine similarity normalizes by vector lengths and compares direction.</li></ul></div>
+</section>
+
+<section>
+<div class="section-head"><h2>7. Jaccard similarity</h2><button class="bookmark-btn" type="button" data-bookmark="section-7" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Divide the number of shared elements by the number of unique elements across both sets.</p>
+<div class="formula">J(A, B) = |A ∩ B| / |A ∪ B|</div>
+<pre><code>A = {"Python", "Java", "AI", "ML"}
+B = {"Python", "AI", "React"}
+
+score = len(A &amp; B) / len(A | B)
+print(score)  # 0.4</code></pre>
+<p>There are 2 shared elements (Python, AI) and 5 unique elements in total, so the score is 2/5 = 0.4.</p>
+<p>Used for keyword sets, duplicate detection and document comparison.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>8. Hamming distance</h2><button class="bookmark-btn" type="button" data-bookmark="section-8" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Count the positions that are different in two equal-length strings or sequences.</p>
+<pre><code>A = "101101"
+B = "100111"
+
+distance = sum(a != b for a, b in zip(A, B))
+print(distance)  # 2</code></pre>
+<p>Used in binary data comparison and error detection.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>9. Pearson correlation</h2><button class="bookmark-btn" type="button" data-bookmark="section-9" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Measures whether two variables move together in a linear pattern.</p>
+<pre><code>import numpy as np
+
+A = [10, 20, 30, 40, 50]
+B = [15, 25, 35, 45, 55]
+
+result = np.corrcoef(A, B)[0, 1]
+print(result)  # 1.0</code></pre>
+<ul><li>+1: perfect positive linear correlation</li><li>0: no linear correlation</li><li>-1: perfect negative linear correlation</li></ul>
+<p>Correlation does not, by itself, prove that one variable causes another.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>10. Edit distance (Levenshtein distance)</h2><button class="bookmark-btn" type="button" data-bookmark="section-10" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Count the minimum number of insertions, deletions and substitutions needed to transform one word into another.</p>
+<p>Example: <code>kitten</code> → <code>sitting</code> requires 3 edits.</p>
+<pre><code># Install first: pip install python-Levenshtein
+from Levenshtein import distance
+
+A = "kitten"
+B = "sitting"
+
+print(distance(A, B))  # 3</code></pre>
+<p>Used in spell checking, autocorrect and text matching.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>11. Overlap coefficient</h2><button class="bookmark-btn" type="button" data-bookmark="section-11" aria-pressed="false">☆ Bookmark</button></div>
+<p><strong>Simple meaning:</strong> Divide the number of shared elements by the size of the smaller set.</p>
+<div class="formula">Overlap(A, B) = |A ∩ B| / min(|A|, |B|)</div>
+<pre><code>A = {"Python", "AI", "ML"}
+B = {"Python", "AI", "ML", "Java", "React"}
+
+score = len(A &amp; B) / min(len(A), len(B))
+print(score)  # 1.0</code></pre>
+<p>All elements of the smaller set A are present in B, so the overlap coefficient is 1.0.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>12. Vector, embedding and similarity: how they connect</h2><button class="bookmark-btn" type="button" data-bookmark="section-12" aria-pressed="false">☆ Bookmark</button></div>
+<p>These are related concepts, but they are not the same thing.</p>
+<div class="flow">
+<span>Text<br><small>“I love Python”</small></span><b>→</b>
+<span>Embedding model</span><b>→</b>
+<span>Vector<br><small>[0.21, 0.45, 0.78, ...]</small></span><b>→</b>
+<span>Similarity calculation</span><b>→</b>
+<span>Relevant result</span>
+</div>
+<ol>
+<li><strong>Text:</strong> The original sentence or document.</li>
+<li><strong>Embedding model:</strong> Converts the text into numbers that represent aspects of its meaning.</li>
+<li><strong>Vector:</strong> The numerical representation, such as <code>[0.21, 0.45, 0.78, ...]</code>.</li>
+<li><strong>Similarity calculation:</strong> Compares vectors using cosine similarity, dot product, or another metric.</li>
+<li><strong>Retrieval:</strong> A search system ranks and returns relevant document chunks.</li>
+</ol>
+</section>
+
+<section>
+<div class="section-head"><h2>13. Which methods matter most in RAG?</h2><button class="bookmark-btn" type="button" data-bookmark="section-13" aria-pressed="false">☆ Bookmark</button></div>
+<table><tr><th>Method</th><th>Role in retrieval</th><th>Learning priority</th></tr>
+<tr><td>Cosine similarity</td><td>Compares semantic embedding directions.</td><td>Learn first</td></tr>
+<tr><td>Dot product</td><td>Scores vector alignment and magnitude.</td><td>Learn second</td></tr>
+<tr><td>Euclidean distance</td><td>Measures distance between embedding vectors.</td><td>Understand</td></tr>
+<tr><td>Jaccard similarity</td><td>Compares sets of terms or features.</td><td>Learn later</td></tr>
+<tr><td>BM25</td><td>Ranks documents using query-term matching; it is not a vector similarity metric.</td><td>Important for hybrid search</td></tr>
+</table>
+<p><strong>Hybrid search</strong> combines lexical retrieval (such as BM25) with vector retrieval. A reranker can then reorder the retrieved candidates for relevance.</p>
+</section>
+
+<section>
+<div class="section-head"><h2>14. Compare three vector methods in one Python program</h2><button class="bookmark-btn" type="button" data-bookmark="section-14" aria-pressed="false">☆ Bookmark</button></div>
+<pre><code>import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+from scipy.spatial.distance import euclidean, cityblock
+
+A = np.array([1, 2, 3])
+B = np.array([2, 4, 6])
+
+cosine = cosine_similarity([A], [B])[0][0]
+euclidean_dist = euclidean(A, B)
+manhattan_dist = cityblock(A, B)
+
+print("Cosine:", cosine)
+print("Euclidean:", euclidean_dist)
+print("Manhattan:", manhattan_dist)</code></pre>
+<p>Expected output:</p>
+<pre><code>Cosine: 1.0
+Euclidean: 3.74165738677
+Manhattan: 6.0</code></pre>
+<ul><li>Cosine: higher generally means more similar.</li><li>Euclidean: lower means closer.</li><li>Manhattan: lower means closer.</li></ul>
+</section>
+
+<section>
+<div class="section-head"><h2>15. Recommended learning order for GenAI engineering</h2><button class="bookmark-btn" type="button" data-bookmark="section-15" aria-pressed="false">☆ Bookmark</button></div>
+<ol>
+<li>Vectors and vector dimensions</li>
+<li>Dot product</li>
+<li>Cosine similarity</li>
+<li>Euclidean distance</li>
+<li>Embeddings</li>
+<li>Vector databases (FAISS, Chroma, Pinecone)</li>
+<li>BM25 and keyword search</li>
+<li>Hybrid search</li>
+<li>Reranking</li>
+</ol>
+<div class="callout"><strong>Remember:</strong> A vector is a numerical representation of data. Cosine similarity, Euclidean distance and dot product are mathematical methods used to compare vectors. They are not different types of vectors.</div>
+</section>
+</main>
+<footer>AI Learning Notes · Similarity Techniques · Python examples</footer>
+
+<script>
+(() => {
+  const search = document.getElementById('guideSearch');
+  const sections = [...document.querySelectorAll('main > section')];
+  const status = document.getElementById('searchStatus');
+  const showAll = document.getElementById('showAllBtn');
+  const bookmarksBtn = document.getElementById('bookmarksBtn');
+  const count = document.getElementById('bookmarkCount');
+  const storageKey = 'ai-similarity-guide-bookmarks-v1';
+  let saved = new Set();
+
+  try { saved = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]')); }
+  catch (_) { saved = new Set(); }
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); } catch (_) {}
+    updateBookmarkButtons();
+  }
+  function updateBookmarkButtons() {
+    document.querySelectorAll('[data-bookmark]').forEach(button => {
+      const active = saved.has(button.dataset.bookmark);
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = active ? '★ Bookmarked' : '☆ Bookmark';
+    });
+    count.textContent = saved.size;
+  }
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const onlySaved = bookmarksBtn.classList.contains('active');
+    let visible = 0;
+    sections.forEach(section => {
+      const button = section.querySelector('[data-bookmark]');
+      const isSaved = button && saved.has(button.dataset.bookmark);
+      const matchesText = !query || section.innerText.toLowerCase().includes(query);
+      const show = matchesText && (!onlySaved || isSaved);
+      section.hidden = !show;
+      if (show) visible++;
+    });
+    status.textContent = onlySaved
+      ? `${visible} bookmarked section${visible === 1 ? '' : 's'} shown.`
+      : query ? `${visible} section${visible === 1 ? '' : 's'} match “${query}”.`
+      : 'Search across the guide or bookmark sections to revisit them later.';
+    showAll.classList.toggle('active', !onlySaved);
+  }
+  document.querySelectorAll('[data-bookmark]').forEach(button => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.bookmark;
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      save();
+      filter();
+    });
+  });
+  search.addEventListener('input', filter);
+  showAll.addEventListener('click', () => {
+    bookmarksBtn.classList.remove('active');
+    filter();
+  });
+  bookmarksBtn.addEventListener('click', () => {
+    bookmarksBtn.classList.toggle('active');
+    filter();
+  });
+  updateBookmarkButtons();
+  filter();
+})();
+</script>
+
+</body>
+</html>
