@@ -1776,177 +1776,154 @@ asyncio.run(main())</code></pre></div>
 <div class="module-detail-stack"><div class="detail-subsection concept-subsection"><div class="detail-subhead"><span class="detail-type concept-type">01</span><div><h3>Concepts and explanations</h3><p>Understand the idea, purpose and key differences.</p></div></div><div class="cards detail-cards"><article class="card" data-card="" id="s06-peft">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">Training approach</span>
 <h3>Full fine-tuning vs PEFT</h3>
-<p><b>Fine-tuning</b> continues training a pre-trained model using task-specific examples. A model's <b>weights</b> are simply its millions of internal settings — small numbers it learned during training (think of them as tuning knobs). In <b>full-parameter fine-tuning</b>, gradients update essentially <b>all model weights</b>, allowing deep adaptation but requiring substantial memory for gradients, optimizer states and updated weights.</p>
-<p><b>PEFT (Parameter-Efficient Fine-Tuning)</b> freezes the base model and trains a small number of additional parameters, such as adapters or LoRA matrices. Base weights still participate in the forward pass but are not updated by the optimizer. This usually reduces trainable parameters, optimizer memory and checkpoint size; total memory still depends on model size, sequence length and hardware.</p>
-<div class="reference-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">COMPLETE OVERVIEW</span><strong>LLM Fine-Tuning: Quantization, LoRA &amp; QLoRA</strong><small>A complete overview with intuition, math and practical insights.</small></div></div><div class="rg-body"><div class="rg-panel-grid rg-cols-4">
-<section class="rg-panel tone-blue"><div class="rg-panel-head"><span class="rg-panel-number">1</span><div class="rg-panel-heading"><strong>Key Concepts &amp; Definitions</strong></div></div><div class="rg-panel-body">
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">🧠 LLM (Large Language Model)</strong><p class="rg-item-description">A model with billions of parameters, trained on large-scale internet data.</p></div></div>
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">⚙ Fine-Tuning</strong><p class="rg-item-description">Further training a pre-trained model with specific data to make it better for a target use case.</p></div></div>
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">📚 Base (Pre-trained) Model</strong><p class="rg-item-description">Initially trained model (e.g. GPT-4, Llama) on broad internet data.</p></div></div>
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">🎯 Use cases of fine-tuning</strong><p class="rg-item-description">Full-parameter (e.g. ChatGPT) · Domain-specific (Finance, Law) · Task-specific (RAG, classification).</p></div></div>
+<div class="reference-graphic">
+<div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">LLM TRAINING METHODS</span><strong>Full Fine-Tuning vs PEFT</strong><small>Two ways to adapt a pre-trained model for a specific task</small></div></div>
+<div class="rg-body">
+<div class="rg-panel-grid rg-cols-2">
+<section class="rg-panel tone-rose">
+<div class="rg-panel-head"><span class="rg-panel-number">1</span><div class="rg-panel-heading"><strong>Full Fine-Tuning</strong><small>Update all or most model parameters</small></div></div>
+<div class="rg-panel-body">
+<p class="rg-item-description">Start with a pre-trained model and continue training it on your task-specific dataset. The model's original weights are updated.</p>
+<div class="rg-item tone-rose"><div class="rg-item-body"><strong class="rg-item-title">Training flow</strong><p class="rg-item-description">Base model → update all weights → adapted model</p></div></div>
+<div class="rg-mini-ex"><div><span class="rg-mini-label">Base model</span><span>All weights trainable</span></div><div><span class="rg-mini-label">After training</span><span>New updated weights</span></div></div>
+<div class="rg-warn">Trade-offs ✗ — high GPU memory and compute · larger training checkpoints · more expensive for large models.</div>
+<div class="rg-item tone-rose"><div class="rg-item-body"><strong class="rg-item-title">Use when</strong><p class="rg-item-description">You have sufficient data and compute, and need broad changes to the model's behaviour.</p></div></div>
 </div></section>
-<section class="rg-panel tone-slate"><div class="rg-panel-head"><span class="rg-panel-number">2</span><div class="rg-panel-heading"><strong>Where Fine-Tuning Fits (Big Picture)</strong></div></div><div class="rg-panel-body">
-<ul class="rg-list"><li><b>Pre-training (base model)</b> — trained on internet-scale data (e.g. GPT, Llama)</li><li><b>Fine-tuning (with custom data)</b> — Full-Parameter · Domain-Specific (finance, law) · Task-Specific (RAG, agents)</li><li><b>Applications</b> — ChatGPT-like apps · Domain assistants · RAG systems · Enterprise AI apps · Custom copilots</li></ul>
+<section class="rg-panel tone-green">
+<div class="rg-panel-head"><span class="rg-panel-number">2</span><div class="rg-panel-heading"><strong>PEFT</strong><small>Parameter-Efficient Fine-Tuning</small></div></div>
+<div class="rg-panel-body">
+<p class="rg-item-description">Keep the pre-trained base weights frozen and train only a small set of added parameters, such as LoRA adapters.</p>
+<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Training flow</strong><p class="rg-item-description">Frozen base model + trainable adapter → adapted model</p></div></div>
+<div class="rg-mini-ex"><div><span class="rg-mini-label">Base model</span><span>Frozen · not updated</span></div><div><span class="rg-mini-label">Adapter</span><span>Small part trained</span></div></div>
+<div class="rg-ok">Benefits ✓ — fewer trainable parameters · lower optimizer memory · smaller adapter files · often cheaper to train.</div>
+<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Common methods</strong><p class="rg-item-description">LoRA, QLoRA, prompt tuning and adapter-based methods.</p></div></div>
 </div></section>
-<section class="rg-panel tone-violet"><div class="rg-panel-head"><span class="rg-panel-number">3</span><div class="rg-panel-heading"><strong>Quantization</strong><small>What, benefits and trade-offs.</small></div></div><div class="rg-panel-body">
-<div class="rg-item tone-violet"><div class="rg-item-body"><strong class="rg-item-title">What</strong><p class="rg-item-description">Convert model weights from higher precision (e.g. FP32) to lower precision (e.g. INT8 / INT4) to reduce model size and resource usage.</p></div></div>
-<div class="rg-mini-ex"><div><span class="rg-mini-label">FP32</span><span>32-bit float · 12.32</span></div><div><span class="rg-mini-label">INT8</span><span>8-bit int · 12</span></div></div>
-<div class="rg-ok">Benefits ✓ — smaller model size · lower memory (RAM/VRAM) · faster inference · runs on limited devices (e.g. edge, mobile)</div>
-<div class="rg-warn">Trade-off ⚠ — loss of precision · slight drop in model accuracy</div>
-</div></section>
-<section class="rg-panel tone-rose"><div class="rg-panel-head"><span class="rg-panel-number">4</span><div class="rg-panel-heading"><strong>Full-Parameter Fine-Tuning (Traditional)</strong></div></div><div class="rg-panel-body">
-<div class="rg-mini-ex"><div><span class="rg-mini-label">Before</span><span><b>W</b> (175B params)</span></div><div><span class="rg-mini-label">Update</span><span><b>ALL</b> weights</span></div><div><span class="rg-mini-label">After</span><span><b>W′</b> (175B params)</span></div></div>
-<div class="rg-warn">Challenges ✗ — updates all model weights · requires huge GPU, RAM &amp; storage · expensive and time-consuming · harder to deploy &amp; maintain</div>
-</div></section>
-<section class="rg-panel tone-green"><div class="rg-panel-head"><span class="rg-panel-number">5</span><div class="rg-panel-heading"><strong>LoRA (Low-Rank Adaptation)</strong><small>The core PEFT method and its math.</small></div></div><div class="rg-panel-body">
-<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">✓ What</strong><p class="rg-item-description">Efficient fine-tuning that updates only a small number of additional parameters.</p></div></div>
-<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">✓ Idea</strong><p class="rg-item-description">Keep original weights frozen and learn a small "delta" using low-rank matrices.</p></div></div>
-<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">✓ Full form</strong><p class="rg-item-description">Low-Rank Adaptation.</p></div></div>
-<div class="mx-row"><span class="mx-eq">W′ = W + ΔW,&nbsp;&nbsp;ΔW = B × A</span></div>
-<div class="mx-row">
-<div class="mx-block"><div class="mx-head mx-blue">W (Frozen)<small>(3 × 3)</small></div><div class="mx-mid"><span class="mx-rows">Rows = 3</span><table class="mx"><tr><td>w<sub>11</sub></td><td>w<sub>12</sub></td><td>w<sub>13</sub></td></tr><tr><td>w<sub>21</sub></td><td>w<sub>22</sub></td><td>w<sub>23</sub></td></tr><tr><td>w<sub>31</sub></td><td>w<sub>32</sub></td><td>w<sub>33</sub></td></tr></table></div><span class="mx-lab">Columns = 3</span></div>
-<span class="mx-op">+</span>
-<div class="mx-block"><div class="mx-head mx-violet">B (3 × r)<small>(r = 1 example)</small></div><div class="mx-mid"><span class="mx-rows">1 rows</span><table class="mx"><tr><td>b<sub>1</sub></td></tr><tr><td>b<sub>2</sub></td></tr><tr><td>b<sub>3</sub></td></tr></table></div><span class="mx-lab">1 column</span></div>
-<span class="mx-op">×</span>
-<div class="mx-block"><div class="mx-head mx-violet">A (r × 3)<small>(r = 1)</small></div><div class="mx-mid"><span class="mx-rows">1 rows</span><table class="mx"><tr><td>a<sub>1</sub></td><td>a<sub>2</sub></td><td>a<sub>3</sub></td></tr></table></div><span class="mx-lab">3 columns</span></div>
-<span class="mx-op">=</span>
-<div class="mx-block"><div class="mx-head mx-green">W′ (Fine-Tuned)<small>(3 × 3)</small></div><div class="mx-mid"><span class="mx-rows">Rows = 3</span><table class="mx"><tr><td>w′<sub>11</sub></td><td>w′<sub>12</sub></td><td>w′<sub>13</sub></td></tr><tr><td>w′<sub>21</sub></td><td>w′<sub>22</sub></td><td>w′<sub>23</sub></td></tr><tr><td>w′<sub>31</sub></td><td>w′<sub>32</sub></td><td>w′<sub>33</sub></td></tr></table></div><span class="mx-lab">Columns = 3</span></div>
 </div>
-<div class="mx-row"><span class="mx-sum">ΔW (Low-Rank Update) = (3 × 1) × (1 × 3) = (3 × 3) &nbsp;|&nbsp; Rank ≤ r (here r = 1)</span></div>
-<div class="rg-ok">Why LoRA works ✓ — trains only small low-rank matrices · drastically reduces trainable parameters · less GPU/RAM needed · easy to train and deploy · maintains good performance</div>
-</div></section>
-<section class="rg-panel tone-blue"><div class="rg-panel-head"><span class="rg-panel-number">6</span><div class="rg-panel-heading"><strong>Rank (r) and Trainable Parameters</strong></div></div><div class="rg-panel-body">
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Rank (r)</strong><p class="rg-item-description">A small number that controls the size of the LoRA matrices (B and A).</p></div></div>
-<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Higher r → more capacity</strong><p class="rg-item-description">Better performance on complex tasks, but more trainable parameters.</p></div></div>
-<table class="rg-table"><thead><tr><th style="background:#2868a8">Rank (r)</th><th style="background:#2868a8">Trainable params (175B model)</th></tr></thead><tbody>
-<tr><td>1</td><td>~ 4.7M</td></tr><tr><td>4</td><td>~ 9.4M</td></tr><tr><td>8</td><td>~ 18.8M</td></tr><tr><td>16</td><td>~ 37.7M</td></tr>
-</tbody></table>
-</div></section>
-<section class="rg-panel tone-slate"><div class="rg-panel-head"><span class="rg-panel-number">7</span><div class="rg-panel-heading"><strong>LoRA vs Other Adapter Methods</strong></div></div><div class="rg-panel-body">
-<table class="rg-table"><thead><tr><th style="background:#526c87">Method</th><th style="background:#526c87">Trainable params (175B, r=1)</th><th style="background:#526c87">Notes</th></tr></thead><tbody>
-<tr><td>Adapter</td><td>~ 7.1M</td><td>Higher params</td></tr>
-<tr><td><b>LoRA</b></td><td><b>~ 4.7M</b></td><td><b>More efficient than Adapter</b></td></tr>
-<tr><td>Prefix Tuning</td><td>~ 7M+</td><td>Task-specific, higher cost</td></tr>
-<tr><td>Layer Adapter</td><td>~ 7M+</td><td>Adds small layers, moderate cost</td></tr>
-</tbody></table>
-</div></section>
-<section class="rg-panel tone-teal"><div class="rg-panel-head"><span class="rg-panel-number">8</span><div class="rg-panel-heading"><strong>QLoRA (Quantized LoRA)</strong></div></div><div class="rg-panel-body">
-<div class="rg-item tone-teal"><div class="rg-item-body"><strong class="rg-item-title">✓ What</strong><p class="rg-item-description">Combination of Quantization + LoRA.</p></div></div>
-<div class="rg-item tone-teal"><div class="rg-item-body"><strong class="rg-item-title">✓ Idea</strong><p class="rg-item-description">First quantize the base model (e.g. 4-bit or 8-bit), then apply LoRA for fine-tuning.</p></div></div>
-<div class="rg-item tone-teal"><div class="rg-item-body"><strong class="rg-item-title">✓ Full form</strong><p class="rg-item-description">Quantized Low-Rank Adaptation.</p></div></div>
-<ul class="rg-list"><li>Base model (FP32)</li><li>→ Quantize (INT8 / INT4)</li><li>→ Apply LoRA</li><li><b>→ QLoRA (fine-tuned model)</b></li></ul>
-</div></section>
-<section class="rg-panel tone-violet"><div class="rg-panel-head"><span class="rg-panel-number">9</span><div class="rg-panel-heading"><strong>Key Takeaways</strong></div></div><div class="rg-panel-body">
-<ul class="rg-check"><li><b>Quantization:</b> compresses the model (32-bit → 8/4-bit), reduces resource usage.</li><li><b>LoRA:</b> fine-tunes efficiently by learning small, low-rank updates (B × A).</li><li><b>QLoRA:</b> best of both — quantization + LoRA (low memory, low cost, good performance).</li><li><b>Rank (r):</b> controls the trade-off between performance and number of trainable parameters.</li><li><b>Use LoRA/QLoRA</b> when full fine-tuning is too expensive or resource-intensive.</li></ul>
-</div></section>
-</div></div></div>
-<div class="reference-graphic rg-compare-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">SIDE-BY-SIDE COMPARISON</span><strong>Full fine-tuning vs PEFT</strong><small>The difference is how many model parameters are updated.</small></div></div><div class="rg-body"><div class="rg-compare-grid"><section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Full fine-tuning</strong><small>Update most or all parameters</small></div></div><div class="rg-panel-body"><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Training</strong><p class="rg-item-description">Retune all or most of the base model's knobs (its weights).</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Resources</strong><p class="rg-item-description">Needs more GPU memory and compute.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Cost and speed</strong><p class="rg-item-description">Usually more expensive and slower to train.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Use when</strong><p class="rg-item-description">A large change in model behaviour is justified and data/compute are available.</p></div></div></div></section><div class="rg-versus">VS</div><section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>PEFT</strong><small>Update a small additional part</small></div></div><div class="rg-panel-body"><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Training</strong><p class="rg-item-description">Leave the base model's knobs (weights) untouched and train only a small clip-on part.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Resources</strong><p class="rg-item-description">Often uses less GPU memory.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Cost and speed</strong><p class="rg-item-description">Usually cheaper and faster to train.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Common example</strong><p class="rg-item-description">LoRA adapters.</p></div></div></div></section></div><div class="rg-note">PEFT means Parameter-Efficient Fine-Tuning. LoRA is one popular PEFT method.</div></div></div>
-<div class="simple"><b>Remember:</b> PEFT is the family; LoRA is one method inside it. Full fine-tuning updates the base weights; LoRA trains small adapter matrices while base weights remain frozen.</div>
-<div class="simple"><b>Important nuance:</b> PEFT is not automatically better for every task. Full fine-tuning can make sense when you have sufficient data, compute and a strong reason to update the whole model. PEFT is often the practical starting point with limited GPU resources.</div>
-<details class="code-examples"><summary>Show / hide Python code: Full fine-tuning vs PEFT</summary><div class="code-example-list">
-<div class="code-example"><h4>1. Full fine-tuning — base model parameters are trainable</h4><div class="code-card"><div class="code-head"><span>Python · Hugging Face Transformers</span><button class="copy">Copy code</button></div><pre><code>from transformers import AutoModelForSequenceClassification
-from transformers import TrainingArguments, Trainer
+<div class="rg-panel tone-blue" style="margin-top:10px"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>What actually changes during training?</strong></div></div><div class="rg-panel-body"><div class="rg-compare-grid"><div class="rg-item tone-rose"><div class="rg-item-body"><strong class="rg-item-title">Full fine-tuning</strong><p class="rg-item-description">Base model weights receive gradient updates. Optimizer states and gradients add significant memory overhead.</p></div></div><div class="rg-versus">VS</div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">PEFT / LoRA</strong><p class="rg-item-description">Base model weights are frozen. Gradients update the small adapter parameters; the base model still runs in the forward pass.</p></div></div></div></div></div>
+<div class="rg-note">PEFT is a family of techniques, not one specific algorithm. LoRA is one popular PEFT method. PEFT often saves resources, but the best choice depends on model size, task, data and hardware.</div>
+</div></div>
+<div class="simple"><b>Easy analogy:</b> Full fine-tuning is like rebuilding and retuning the whole engine. PEFT is like keeping the engine and attaching a small, trainable tuning module.</div>
+<details class="code-examples"><summary>Show / hide Python examples: Full fine-tuning vs PEFT</summary><div class="code-example-list">
+<div class="code-example"><h4>Full fine-tuning — train the base model</h4><div class="code-card"><div class="code-head"><span>Python · Hugging Face Transformers</span><button class="copy">Copy code</button></div><pre><code>from transformers import (
+    AutoModelForSequenceClassification,
+    TrainingArguments,
+    Trainer,
+)
 
 model_id = "distilbert/distilbert-base-uncased"
 model = AutoModelForSequenceClassification.from_pretrained(
     model_id, num_labels=2
 )
 
-# Full fine-tuning: all model parameters are trainable.
+# Full fine-tuning: base-model parameters remain trainable.
 for parameter in model.parameters():
     parameter.requires_grad = True
 
+model.print if False else None  # no-op; inspect trainable parameters below
 trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
 total = sum(p.numel() for p in model.parameters())
 print(f"Trainable: {trainable:,} / {total:,}")
 
-# Provide your tokenized train_dataset and eval_dataset.
-args = TrainingArguments(
-    output_dir="./full-finetune-output",
-    learning_rate=2e-5,
-    per_device_train_batch_size=8,
-    num_train_epochs=2,
-)
 trainer = Trainer(
     model=model,
-    args=args,
-    train_dataset=train_dataset,
-    eval_dataset=eval_dataset,
+    args=TrainingArguments(
+        output_dir="./full-finetune",
+        learning_rate=2e-5,
+        per_device_train_batch_size=8,
+        num_train_epochs=2,
+    ),
+    train_dataset=train_dataset,  # prepare/tokenize this dataset first
 )
-trainer.train()</code></pre></div><p class="callout">Hover key terms: <span title="Learned numerical values inside the neural network.">weights</span>, <span title="Signals used to calculate how trainable parameters should change.">gradients</span> and <span title="Optimizer memory, such as Adam's running first and second moments.">optimizer states</span>. Full fine-tuning updates the base model parameters.</p></div>
-<div class="code-example"><h4>2. PEFT with LoRA — freeze base weights and train adapters</h4><div class="code-card"><div class="code-head"><span>Python · Hugging Face PEFT</span><button class="copy">Copy code</button></div><pre><code>from transformers import AutoModelForSequenceClassification
-from transformers import TrainingArguments, Trainer
+trainer.train()</code></pre></div><p class="callout">All base-model parameters are eligible for updates. In a real project, choose batch size, precision, gradient accumulation and checkpointing based on available GPU memory.</p></div>
+<div class="code-example"><h4>PEFT — freeze the base model and attach LoRA</h4><div class="code-card"><div class="code-head"><span>Python · Hugging Face PEFT</span><button class="copy">Copy code</button></div><pre><code>from transformers import AutoModelForSequenceClassification, Trainer, TrainingArguments
 from peft import LoraConfig, TaskType, get_peft_model
 
-model_id = "distilbert/distilbert-base-uncased"
-base_model = AutoModelForSequenceClassification.from_pretrained(
-    model_id, num_labels=2
+model = AutoModelForSequenceClassification.from_pretrained(
+    "distilbert/distilbert-base-uncased",
+    num_labels=2,
 )
 
-lora_config = LoraConfig(
+lora = LoraConfig(
     task_type=TaskType.SEQ_CLS,
-    r=8,                    # low-rank adapter size
-    lora_alpha=16,          # adapter scaling
+    r=8,
+    lora_alpha=16,
     lora_dropout=0.05,
     target_modules=["q_lin", "v_lin"],
     modules_to_save=["pre_classifier", "classifier"],
 )
 
-model = get_peft_model(base_model, lora_config)
+model = get_peft_model(model, lora)
 model.print_trainable_parameters()
 
 trainer = Trainer(
     model=model,
     args=TrainingArguments(
-        output_dir="./lora-output",
+        output_dir="./peft-lora",
         learning_rate=2e-4,
         per_device_train_batch_size=8,
         num_train_epochs=2,
     ),
     train_dataset=train_dataset,
-    eval_dataset=eval_dataset,
 )
-trainer.train()</code></pre></div><p class="callout">For DistilBERT, attention projection names are commonly q_lin and v_lin; other architectures may use q_proj and v_proj. Check the model modules before selecting target_modules.</p></div>
+trainer.train()</code></pre></div><p class="callout">The target module names depend on the architecture. DistilBERT commonly uses q_lin/v_lin; many Llama-like models use q_proj/v_proj. Supply a compatible tokenized dataset before training.</p></div>
 </div></details>
 <details class="sources"><summary>Original diagram used (1)</summary><div class="source-list"><a href="https://markdownviewer.pages.dev/api/image/_BshoLkWoBoluvjxff8EEC_T" rel="noopener" target="_blank">Source 13 · FAISS and PEFT overview</a></div></details>
-<details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
-</article><article class="card" data-card="" id="s06-lora">
+<article class="card" data-card="" id="s06-lora">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip purple">PEFT method</span>
 <h3>LoRA vs QLoRA</h3>
-<p><b>LoRA (Low-Rank Adaptation)</b> represents the weight update using two small low-rank matrices. Original model weights stay frozen; only adapter matrices are trained. The adapter is used alongside the base model or can be merged where supported.</p>
-<p><b>QLoRA</b> combines LoRA adapters with a quantized frozen base model—commonly 4-bit NF4. Gradients update the adapters, not the quantized base weights. This can make larger-model adaptation possible on smaller GPUs, although compute and memory are still required.</p>
-<div class="reference-graphic rg-compare-graphic"><div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">SIDE-BY-SIDE COMPARISON</span><strong>LoRA vs QLoRA</strong><small>Both train small adapters; QLoRA also quantizes the base model to reduce memory use.</small></div></div><div class="rg-body"><div class="rg-compare-grid"><section class="rg-panel tone-blue"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>LoRA</strong><small>Low-Rank Adaptation</small></div></div><div class="rg-panel-body"><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Base model</strong><p class="rg-item-description">Original weights stay frozen, usually in higher precision.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Trainable part</strong><p class="rg-item-description">Small LoRA adapters are trained.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Result</strong><p class="rg-item-description">Base model + adapter = customised model.</p></div></div><div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">Use when</strong><p class="rg-item-description">Enough GPU memory is available.</p></div></div></div></section><div class="rg-versus">VS</div><section class="rg-panel tone-green"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>QLoRA</strong><small>Quantized LoRA</small></div></div><div class="rg-panel-body"><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Base model</strong><p class="rg-item-description">Load the frozen base model in a low-bit format, commonly 4-bit.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Trainable part</strong><p class="rg-item-description">Small LoRA adapters are trained.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Result</strong><p class="rg-item-description">Quantized base model + adapter = memory-efficient customised model.</p></div></div><div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">Use when</strong><p class="rg-item-description">GPU memory is limited or the base model is large.</p></div></div></div></section></div><div class="rg-note">QLoRA is a more memory-efficient LoRA training approach; quantization does not mean all model weights become trainable.</div></div></div>
-<div class="simple"><b>Easy analogy:</b> LoRA adds small notes to a book without rewriting it. QLoRA first stores the frozen book in a compressed format, then trains the same kind of notes.</div><div class="simple"><b>Key distinction:</b> LoRA describes the low-rank adapter method. QLoRA uses that method with a quantized base model. Quantization reduces weight-storage precision; it does not mean the adapter is 4-bit or that the base model is fully fine-tuned.</div>
-<details class="sources"><summary>Original diagram used (1)</summary><div class="source-list"><a href="https://markdownviewer.pages.dev/api/image/dSyi4wbqiCqWGrTwFPwVOwIQ" rel="noopener" target="_blank">Source 14 · LoRA and QLoRA</a></div></details>
-<details class="code-examples"><summary>Show / hide Python code: LoRA vs QLoRA</summary><div class="code-example-list">
-<div class="code-example"><h4>1. LoRA — attach trainable adapters to a base model</h4><div class="code-card"><div class="code-head"><span>Python · Transformers + PEFT</span><button class="copy">Copy code</button></div><pre><code>import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import LoraConfig, get_peft_model, TaskType
+<div class="reference-graphic">
+<div class="rg-banner"><div class="rg-banner-text"><span class="rg-kicker">PEFT TECHNIQUES</span><strong>LoRA vs QLoRA</strong><small>Both train small adapters; QLoRA additionally quantizes the frozen base model</small></div></div>
+<div class="rg-body">
+<div class="rg-panel-grid rg-cols-2">
+<section class="rg-panel tone-blue"><div class="rg-panel-head"><span class="rg-panel-number">1</span><div class="rg-panel-heading"><strong>LoRA</strong><small>Low-Rank Adaptation</small></div></div><div class="rg-panel-body">
+<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">1 · Load base model</strong><p class="rg-item-description">Load the pre-trained model in its usual supported precision, such as FP16 or BF16.</p></div></div>
+<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">2 · Freeze original weights</strong><p class="rg-item-description">The base model is kept unchanged during adapter training.</p></div></div>
+<div class="rg-item tone-blue"><div class="rg-item-body"><strong class="rg-item-title">3 · Train LoRA matrices</strong><p class="rg-item-description">Small low-rank matrices A and B learn the weight update ΔW.</p></div></div>
+<div class="mx-row"><span class="mx-eq">W′ = W + ΔW &nbsp; | &nbsp; ΔW = B × A</span></div>
+<div class="rg-ok">Result ✓ — base model + trained adapter. Usually needs more memory than QLoRA because the base model is not loaded in 4-bit.</div>
+</div></section>
+<section class="rg-panel tone-green"><div class="rg-panel-head"><span class="rg-panel-number">2</span><div class="rg-panel-heading"><strong>QLoRA</strong><small>Quantized Low-Rank Adaptation</small></div></div><div class="rg-panel-body">
+<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">1 · Quantize base model</strong><p class="rg-item-description">Load the frozen base weights in a low-bit format, commonly 4-bit NF4.</p></div></div>
+<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">2 · Prepare for k-bit training</strong><p class="rg-item-description">Prepare the quantized model for adapter training; base weights remain frozen.</p></div></div>
+<div class="rg-item tone-green"><div class="rg-item-body"><strong class="rg-item-title">3 · Train LoRA matrices</strong><p class="rg-item-description">Only the small adapter parameters are updated, not the quantized base weights.</p></div></div>
+<div class="rg-mini-ex"><div><span class="rg-mini-label">Base weights</span><span>4-bit NF4</span></div><div><span class="rg-mini-label">Adapters</span><span>Trainable LoRA</span></div></div>
+<div class="rg-ok">Result ✓ — quantized frozen base + trained adapter. Often makes larger models fit into less GPU memory.</div>
+</div></section>
+</div>
+<div class="rg-panel tone-violet" style="margin-top:10px"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Quick comparison</strong></div></div><div class="rg-panel-body"><table class="rg-table"><thead><tr><th>Feature</th><th>LoRA</th><th>QLoRA</th></tr></thead><tbody><tr><td>Base model</td><td>Frozen, often FP16/BF16</td><td>Frozen, commonly 4-bit</td></tr><tr><td>Trainable parameters</td><td>LoRA adapters</td><td>LoRA adapters</td></tr><tr><td>Memory use</td><td>Higher base-weight memory</td><td>Lower base-weight memory</td></tr><tr><td>Main idea</td><td>Low-rank updates</td><td>Low-rank updates + quantization</td></tr><tr><td>Best fit</td><td>When memory is sufficient</td><td>When GPU memory is constrained</td></tr></tbody></table></div></div>
+<div class="rg-note">QLoRA does not train the 4-bit base weights. It trains LoRA adapters while using a quantized, frozen base model. Quantization and adapter precision are separate concepts.</div>
+</div></div>
+<div class="simple"><b>Easy analogy:</b> LoRA adds small notes to a book without rewriting it. QLoRA first stores the frozen book in a compressed format, then trains the same kind of notes.</div>
+<details class="code-examples"><summary>Show / hide Python examples: LoRA vs QLoRA</summary><div class="code-example-list">
+<div class="code-example"><h4>LoRA — base model plus trainable adapter</h4><div class="code-card"><div class="code-head"><span>Python · Transformers + PEFT</span><button class="copy">Copy code</button></div><pre><code>import torch
+from transformers import AutoModelForCausalLM
+from peft import LoraConfig, TaskType, get_peft_model
 
 model_id = "Qwen/Qwen2.5-1.5B"
-tokenizer = AutoTokenizer.from_pretrained(model_id)
-model = AutoModelForCausalLM.from_pretrained(
-    model_id, torch_dtype=torch.float16, device_map="auto"
+base_model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    torch_dtype=torch.float16,
+    device_map="auto",
 )
 
 lora_config = LoraConfig(
     task_type=TaskType.CAUSAL_LM,
-    r=8,                       # adapter rank / capacity
-    lora_alpha=16,             # scaling factor
+    r=8,                       # low-rank adapter capacity
+    lora_alpha=16,             # adapter scaling
     lora_dropout=0.05,
     target_modules=["q_proj", "v_proj"],
 )
 
-model = get_peft_model(model, lora_config)
+model = get_peft_model(base_model, lora_config)
 model.print_trainable_parameters()
-
-# Train with Trainer or SFTTrainer and your prepared dataset.</code></pre></div><p class="callout">Hover key settings: <span title="Controls the capacity of the low-rank update.">r</span>, <span title="Scales the learned adapter update.">lora_alpha</span>, <span title="Regularisation applied to adapter activations during training.">lora_dropout</span> and <span title="Selects which model layers receive LoRA adapters.">target_modules</span>.</p></div>
-<div class="code-example"><h4>2. QLoRA — load a 4-bit base model, then attach LoRA</h4><div class="code-card"><div class="code-head"><span>Python · bitsandbytes 4-bit + PEFT</span><button class="copy">Copy code</button></div><pre><code>import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from transformers import BitsAndBytesConfig
+# Train adapters with Trainer or SFTTrainer + your dataset.</code></pre></div><p class="callout">The base model remains frozen. LoRA inserts trainable low-rank matrices into the selected attention projections.</p></div>
+<div class="code-example"><h4>QLoRA — 4-bit base model plus trainable adapter</h4><div class="code-card"><div class="code-head"><span>Python · bitsandbytes + PEFT</span><button class="copy">Copy code</button></div><pre><code>import torch
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 from peft import (
-    LoraConfig, get_peft_model,
-    prepare_model_for_kbit_training, TaskType
+    LoraConfig,
+    TaskType,
+    get_peft_model,
+    prepare_model_for_kbit_training,
 )
 
 model_id = "Qwen/Qwen2.5-1.5B"
@@ -1957,15 +1934,12 @@ quant_config = BitsAndBytesConfig(
     bnb_4bit_use_double_quant=True,
 )
 
-tokenizer = AutoTokenizer.from_pretrained(model_id)
-model = AutoModelForCausalLM.from_pretrained(
+base_model = AutoModelForCausalLM.from_pretrained(
     model_id,
     quantization_config=quant_config,
     device_map="auto",
 )
-
-# Prepare the frozen quantized model for adapter training.
-model = prepare_model_for_kbit_training(model)
+base_model = prepare_model_for_kbit_training(base_model)
 
 lora_config = LoraConfig(
     task_type=TaskType.CAUSAL_LM,
@@ -1974,12 +1948,12 @@ lora_config = LoraConfig(
     lora_dropout=0.05,
     target_modules=["q_proj", "v_proj"],
 )
-model = get_peft_model(model, lora_config)
-model.print_trainable_parameters()
 
-# Train the adapters with Trainer/SFTTrainer and your dataset.
-# The quantized base weights remain frozen.</code></pre></div><p class="callout">QLoRA commonly uses a compatible NVIDIA GPU, CUDA-enabled PyTorch and bitsandbytes. Hardware and package support vary. This is the model-and-adapter setup; dataset preparation and the trainer loop are separate.</p></div>
+model = get_peft_model(base_model, lora_config)
+model.print_trainable_parameters()
+# Train adapters with Trainer or SFTTrainer + your dataset.</code></pre></div><p class="callout">QLoRA commonly uses a compatible NVIDIA GPU, CUDA-enabled PyTorch and bitsandbytes. Exact support varies by platform and hardware. The example shows model setup; dataset preparation and the training loop are separate.</p></div>
 </div></details>
+<details class="sources"><summary>Original diagram used (1)</summary><div class="source-list"><a href="https://markdownviewer.pages.dev/api/image/dSyi4wbqiCqWGrTwFPwVOwIQ" rel="noopener" target="_blank">Source 14 · LoRA and QLoRA</a></div></details>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article></div></div></div>
 </section>
