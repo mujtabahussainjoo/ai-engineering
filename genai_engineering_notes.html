@@ -1983,83 +1983,115 @@ def guard(user_input: str) -&gt; str | None:
 </div>
 <div class="eval-takeaways"><div>✔ Precision focuses on the correctness of AI’s positive predictions.</div><div>✔ Recall focuses on finding all actual positive cases.</div><div>✔ F1 combines both using the harmonic mean.</div><div>✔ Use all three metrics for a fuller view of model performance.</div></div>
 </div>
-<section class="rg-panel tone-blue" style="margin-top:16px"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Python code: calculate and measure each metric</strong><small>Runnable examples for Accuracy, Precision, Recall, F1, Faithfulness, Latency and Cost.</small></div></div><div class="rg-panel-body">
-<p>Use the same bug-detection example from above. In scikit-learn, <code>1</code> means “bug” (positive) and <code>0</code> means “not a bug” (negative).</p>
-<pre><code class="language-python"># Install once: pip install scikit-learn
-from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-)
+<details class="code-examples" style="margin-top:16px"><summary>Show Python code examples (7 metrics)</summary><div class="code-example-list">
+<div class="code-example"><h4>1. Accuracy — overall percentage of correct predictions</h4><p>Install scikit-learn once with <code>pip install scikit-learn</code>. Hover over each step label to see what that step does.</p>
+<div class="code-card"><div class="code-head"><span>Python · Accuracy</span><button class="copy">Copy code</button></div><pre><code>from sklearn.metrics import accuracy_score
 
-# Ground truth: 4 real bugs and 6 non-bugs
+# Step 1: Actual labels (ground truth): 1 = bug, 0 = not a bug
 y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
 
-# Model prediction: 3 bugs correctly found, 1 missed,
-# and 2 false alarms
+# Step 2: Predictions made by the AI model
 y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
 
-accuracy  = accuracy_score(y_true, y_pred)
-precision = precision_score(y_true, y_pred, zero_division=0)
-recall    = recall_score(y_true, y_pred, zero_division=0)
-f1        = f1_score(y_true, y_pred, zero_division=0)
+# Step 3: Calculate correct predictions / all predictions
+accuracy = accuracy_score(y_true, y_pred)
 
-print(f"Accuracy : {accuracy:.1%}")   # 70.0%
-print(f"Precision: {precision:.1%}")  # 60.0%
-print(f"Recall   : {recall:.1%}")     # 75.0%
-print(f"F1 score : {f1:.1%}")         # 66.7%</code></pre>
-<div class="rg-note"><b>How these numbers arise:</b> TP = 3, TN = 4, FP = 2, FN = 1. Accuracy = (3 + 4) / 10 = 70%; Precision = 3 / (3 + 2) = 60%; Recall = 3 / (3 + 1) = 75%; F1 = 2 × 0.60 × 0.75 / (0.60 + 0.75) = 66.7%.</div>
-<h4>5. Faithfulness — are answer claims supported by retrieved context?</h4>
-<p>Faithfulness is not a simple built-in classification metric. A basic baseline is to split an answer into factual claims, then count how many have been verified as supported by the supplied context. In a real RAG evaluation pipeline, use a reliable claim extractor and an entailment model or carefully validated LLM judge.</p>
-<pre><code class="language-python">claims = [
+# Step 4: Display the result
+print(f"Accuracy: {accuracy:.1%}")  # 70.0%</code></pre></div>
+<div class="step-hints"><span title="Import the function that calculates the proportion of all predictions that are correct.">Step 1 · Import metric</span><span title="These are the known correct labels used as the benchmark.">Step 2 · Ground truth</span><span title="The model predicts three bugs correctly, misses one bug and raises two false alarms.">Step 3 · Model predictions</span><span title="Seven of ten predictions are correct: 3 true positives plus 4 true negatives.">Step 4 · Calculate and print</span></div></div>
+<div class="code-example"><h4>2. Precision — of everything flagged as positive, how much was correct?</h4><p>High precision means fewer false alarms. Useful when incorrectly flagging something is costly.</p>
+<div class="code-card"><div class="code-head"><span>Python · Precision</span><button class="copy">Copy code</button></div><pre><code>from sklearn.metrics import precision_score
+
+y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+# zero_division=0 avoids an undefined result if no positives are predicted
+precision = precision_score(y_true, y_pred, zero_division=0)
+
+print(f"Precision: {precision:.1%}")  # 60.0%</code></pre></div>
+<div class="step-hints"><span title="Load the precision calculation from scikit-learn.">Step 1 · Import</span><span title="Set up the actual labels and the model's predicted labels.">Step 2 · Prepare labels</span><span title="Three true positives divided by five predicted positives: 3 / (3 + 2).">Step 3 · Calculate</span><span title="60% of the complaints flagged as bugs really were bugs.">Step 4 · Interpret result</span></div></div>
+<div class="code-example"><h4>3. Recall — of all actual positives, how many did the model find?</h4><p>High recall means fewer missed positives. Useful when missing a real bug or risk is costly.</p>
+<div class="code-card"><div class="code-head"><span>Python · Recall</span><button class="copy">Copy code</button></div><pre><code>from sklearn.metrics import recall_score
+
+y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+recall = recall_score(y_true, y_pred, zero_division=0)
+
+print(f"Recall: {recall:.1%}")  # 75.0%</code></pre></div>
+<div class="step-hints"><span title="Import the recall metric.">Step 1 · Import</span><span title="Provide actual and predicted binary labels; 1 represents a real bug.">Step 2 · Prepare labels</span><span title="Three correctly detected bugs divided by four actual bugs: 3 / (3 + 1).">Step 3 · Calculate</span><span title="The model found 75% of all genuine bugs and missed one.">Step 4 · Interpret result</span></div></div>
+<div class="code-example"><h4>4. F1 Score — balance between precision and recall</h4><p>F1 is the harmonic mean of precision and recall. It is useful when you need one score that balances false alarms and missed positives.</p>
+<div class="code-card"><div class="code-head"><span>Python · F1 Score</span><button class="copy">Copy code</button></div><pre><code>from sklearn.metrics import f1_score
+
+y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+f1 = f1_score(y_true, y_pred, zero_division=0)
+
+print(f"F1 Score: {f1:.1%}")  # 66.7%</code></pre></div>
+<div class="step-hints"><span title="Import the F1 calculation.">Step 1 · Import</span><span title="Use the same ground truth and predictions as the previous examples so the metrics can be compared.">Step 2 · Prepare labels</span><span title="F1 combines precision 0.60 and recall 0.75 using their harmonic mean.">Step 3 · Calculate</span><span title="The resulting balanced score is approximately 66.7%.">Step 4 · Interpret result</span></div></div>
+<div class="code-example"><h4>5. Faithfulness — are the answer's claims supported by the retrieved context?</h4><p>This is a teaching baseline: a reviewer or a separate claim-verification component marks each claim as supported or unsupported. It does not automatically understand evidence.</p>
+<div class="code-card"><div class="code-head"><span>Python · Simple faithfulness calculation</span><button class="copy">Copy code</button></div><pre><code># Step 1: Split the generated answer into factual claims
+claims = [
     "Shoes can be returned within 30 days.",
     "The customer must include the receipt.",
     "Refunds are always paid in cash.",
 ]
 
-# Example support decisions made by a human reviewer
-# or a validated claim-verification component.
+# Step 2: Mark whether each claim is supported by retrieved context
+# In a real system, use human review or a validated verifier.
 supported = [True, True, False]
 
-faithfulness = sum(supported) / len(supported) if supported else 0.0
-print(f"Faithfulness: {faithfulness:.1%}")  # 66.7%
+# Step 3: Divide supported claims by all claims
+faithfulness = sum(supported) / len(claims) if claims else 0.0
 
-# Important: this score is only as reliable as the
-# claim extraction and support-verification steps.</code></pre>
-<h4>6. Latency — how long does the request take?</h4>
-<p>Measure elapsed time with a monotonic high-resolution timer. This example measures a function call; in production, wrap the actual model/RAG request. TTFT (time to first token) and end-to-end latency should be measured separately for streaming responses.</p>
-<pre><code class="language-python">from time import perf_counter
+# Step 4: Display the score
+print(f"Faithfulness: {faithfulness:.1%}")  # 66.7%</code></pre></div>
+<div class="step-hints"><span title="Identify individual factual statements in the answer.">Step 1 · Extract claims</span><span title="Check each claim against the retrieved documents; here two claims are supported and one is not.">Step 2 · Verify support</span><span title="Count supported claims and divide by the total number of claims.">Step 3 · Calculate</span><span title="Two out of three claims are supported, giving 66.7%.">Step 4 · Interpret result</span></div></div>
+<div class="code-example"><h4>6. Latency — how long did the request take?</h4><p>Use <code>perf_counter()</code> to measure elapsed time. Replace the sample function with your real RAG or LLM call. For streaming, measure time to first token separately from total completion time.</p>
+<div class="code-card"><div class="code-head"><span>Python · End-to-end latency</span><button class="copy">Copy code</button></div><pre><code>from time import perf_counter
 
+# Step 1: Define a placeholder for your real AI request
 def run_ai_request():
-    # Replace this with your real RAG / LLM API call.
-    return "Your shoes can be returned within 30 days."
+    return "Shoes can be returned within 30 days."
 
+# Step 2: Start the timer immediately before the request
 start = perf_counter()
+
+# Step 3: Run the request and stop the timer when it completes
 answer = run_ai_request()
 end = perf_counter()
 
-latency_seconds = end - start
+# Step 4: Convert elapsed seconds to milliseconds
+latency_ms = (end - start) * 1000
+
 print("Answer:", answer)
-print(f"End-to-end latency: {latency_seconds * 1000:.2f} ms")</code></pre>
-<h4>7. Cost — estimate the token-based API charge</h4>
-<p>Input and output tokens can have different prices. Use the provider's current rates and the actual token usage returned by the API; the values below are illustrative, not current provider pricing.</p>
-<pre><code class="language-python">input_tokens = 1200
+print(f"End-to-end latency: {latency_ms:.2f} ms")</code></pre></div>
+<div class="step-hints"><span title="The placeholder represents the complete model and retrieval operation you want to measure.">Step 1 · Define request</span><span title="Capture a high-resolution start time immediately before calling the AI system.">Step 2 · Start timer</span><span title="Wait for the request to finish, then capture the end time.">Step 3 · Run and stop</span><span title="Subtract start from end; multiply seconds by 1,000 to get milliseconds.">Step 4 · Calculate latency</span></div></div>
+<div class="code-example"><h4>7. Cost — estimate input and output token charges</h4><p>Token prices below are illustrative only. Replace them with the current rates for your chosen model and use actual token usage returned by the provider.</p>
+<div class="code-card"><div class="code-head"><span>Python · Token-based API cost</span><button class="copy">Copy code</button></div><pre><code># Step 1: Read token usage from the API response (example values)
+input_tokens = 1200
 output_tokens = 300
 
-# Illustrative prices in USD per 1 million tokens
+# Step 2: Set illustrative prices in USD per 1 million tokens
 input_price_per_million = 2.00
 output_price_per_million = 8.00
 
+# Step 3: Calculate each part of the request cost
 input_cost = input_tokens / 1_000_000 * input_price_per_million
 output_cost = output_tokens / 1_000_000 * output_price_per_million
+
+# Step 4: Add both charges and display the total
 total_cost = input_cost + output_cost
 
 print(f"Input cost : ${input_cost:.6f}")
 print(f"Output cost: ${output_cost:.6f}")
-print(f"Total cost : ${total_cost:.6f}")</code></pre>
-<div class="rg-note"><b>Production reminder:</b> log token usage, model name, request latency, retrieval results and evaluation outcomes per request. Add any applicable tool, embedding, reranking, storage or infrastructure costs when calculating total system cost.</div>
-</div></section>
+print(f"Total cost : ${total_cost:.6f}")</code></pre></div>
+<div class="step-hints"><span title="Use the actual input and output token counts from the provider's usage metadata.">Step 1 · Token usage</span><span title="Set the model's input and output rates, converted to a per-million-token basis.">Step 2 · Model pricing</span><span title="For each direction, divide tokens by one million and multiply by its price.">Step 3 · Calculate charges</span><span title="Add input and output costs. Include tools, embeddings, reranking and infrastructure separately where applicable.">Step 4 · Total cost</span></div></div>
+</div></details>
+<style>
+.step-hints{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.step-hints span{position:relative;display:inline-block;padding:5px 9px;border:1px solid #b9cbe0;border-radius:7px;background:#edf4fc;color:#234b70;font-size:11px;font-weight:800;cursor:help}.step-hints span:hover,.step-hints span:focus{background:#d9eaff;border-color:#4a8bc4}.step-hints span:hover:after,.step-hints span:focus:after{content:attr(title);position:absolute;z-index:20;left:0;bottom:calc(100% + 7px);width:min(280px,75vw);padding:9px 11px;border-radius:8px;background:#101d32;color:#f4f8ff;box-shadow:0 5px 18px #0003;font-size:12px;font-weight:500;line-height:1.4;white-space:normal;pointer-events:none}.step-hints span:focus{outline:2px solid #397bb7;outline-offset:2px}
+</style>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card" data-card="" id="s08-generation-metrics">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">Text and RAG metrics</span>
