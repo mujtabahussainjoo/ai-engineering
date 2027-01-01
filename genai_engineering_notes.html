@@ -1983,6 +1983,83 @@ def guard(user_input: str) -&gt; str | None:
 </div>
 <div class="eval-takeaways"><div>✔ Precision focuses on the correctness of AI’s positive predictions.</div><div>✔ Recall focuses on finding all actual positive cases.</div><div>✔ F1 combines both using the harmonic mean.</div><div>✔ Use all three metrics for a fuller view of model performance.</div></div>
 </div>
+<section class="rg-panel tone-blue" style="margin-top:16px"><div class="rg-panel-head"><div class="rg-panel-heading"><strong>Python code: calculate and measure each metric</strong><small>Runnable examples for Accuracy, Precision, Recall, F1, Faithfulness, Latency and Cost.</small></div></div><div class="rg-panel-body">
+<p>Use the same bug-detection example from above. In scikit-learn, <code>1</code> means “bug” (positive) and <code>0</code> means “not a bug” (negative).</p>
+<pre><code class="language-python"># Install once: pip install scikit-learn
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+)
+
+# Ground truth: 4 real bugs and 6 non-bugs
+y_true = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+
+# Model prediction: 3 bugs correctly found, 1 missed,
+# and 2 false alarms
+y_pred = [1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+accuracy  = accuracy_score(y_true, y_pred)
+precision = precision_score(y_true, y_pred, zero_division=0)
+recall    = recall_score(y_true, y_pred, zero_division=0)
+f1        = f1_score(y_true, y_pred, zero_division=0)
+
+print(f"Accuracy : {accuracy:.1%}")   # 70.0%
+print(f"Precision: {precision:.1%}")  # 60.0%
+print(f"Recall   : {recall:.1%}")     # 75.0%
+print(f"F1 score : {f1:.1%}")         # 66.7%</code></pre>
+<div class="rg-note"><b>How these numbers arise:</b> TP = 3, TN = 4, FP = 2, FN = 1. Accuracy = (3 + 4) / 10 = 70%; Precision = 3 / (3 + 2) = 60%; Recall = 3 / (3 + 1) = 75%; F1 = 2 × 0.60 × 0.75 / (0.60 + 0.75) = 66.7%.</div>
+<h4>5. Faithfulness — are answer claims supported by retrieved context?</h4>
+<p>Faithfulness is not a simple built-in classification metric. A basic baseline is to split an answer into factual claims, then count how many have been verified as supported by the supplied context. In a real RAG evaluation pipeline, use a reliable claim extractor and an entailment model or carefully validated LLM judge.</p>
+<pre><code class="language-python">claims = [
+    "Shoes can be returned within 30 days.",
+    "The customer must include the receipt.",
+    "Refunds are always paid in cash.",
+]
+
+# Example support decisions made by a human reviewer
+# or a validated claim-verification component.
+supported = [True, True, False]
+
+faithfulness = sum(supported) / len(supported) if supported else 0.0
+print(f"Faithfulness: {faithfulness:.1%}")  # 66.7%
+
+# Important: this score is only as reliable as the
+# claim extraction and support-verification steps.</code></pre>
+<h4>6. Latency — how long does the request take?</h4>
+<p>Measure elapsed time with a monotonic high-resolution timer. This example measures a function call; in production, wrap the actual model/RAG request. TTFT (time to first token) and end-to-end latency should be measured separately for streaming responses.</p>
+<pre><code class="language-python">from time import perf_counter
+
+def run_ai_request():
+    # Replace this with your real RAG / LLM API call.
+    return "Your shoes can be returned within 30 days."
+
+start = perf_counter()
+answer = run_ai_request()
+end = perf_counter()
+
+latency_seconds = end - start
+print("Answer:", answer)
+print(f"End-to-end latency: {latency_seconds * 1000:.2f} ms")</code></pre>
+<h4>7. Cost — estimate the token-based API charge</h4>
+<p>Input and output tokens can have different prices. Use the provider's current rates and the actual token usage returned by the API; the values below are illustrative, not current provider pricing.</p>
+<pre><code class="language-python">input_tokens = 1200
+output_tokens = 300
+
+# Illustrative prices in USD per 1 million tokens
+input_price_per_million = 2.00
+output_price_per_million = 8.00
+
+input_cost = input_tokens / 1_000_000 * input_price_per_million
+output_cost = output_tokens / 1_000_000 * output_price_per_million
+total_cost = input_cost + output_cost
+
+print(f"Input cost : ${input_cost:.6f}")
+print(f"Output cost: ${output_cost:.6f}")
+print(f"Total cost : ${total_cost:.6f}")</code></pre>
+<div class="rg-note"><b>Production reminder:</b> log token usage, model name, request latency, retrieval results and evaluation outcomes per request. Add any applicable tool, embedding, reranking, storage or infrastructure costs when calculating total system cost.</div>
+</div></section>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card" data-card="" id="s08-generation-metrics">
 <div class="card-actions"><button aria-label="Bookmark this card" class="bookmark" title="Bookmark">☆</button></div><span class="chip">Text and RAG metrics</span>
