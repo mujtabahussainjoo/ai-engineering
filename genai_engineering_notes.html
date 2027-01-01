@@ -1915,7 +1915,7 @@ model.print_trainable_parameters()</code></pre></div>
 <div class="gb-item"><span class="gb-n">3</span><div><strong>Privacy / data protection</strong><p>Stop leakage of sensitive or personal information.</p></div><div class="gb-metrics"><b>Evaluation metrics</b><br>• Sensitive-data leakage ↓<br>• PII detection recall ↑<br>• Privacy-violation rate ↓</div></div>
 <div class="gb-item"><span class="gb-n">4</span><div><strong>Output constraints / policy</strong><p>Ensure outputs follow rules, formats and organisational policy.</p></div><div class="gb-metrics"><b>Evaluation metrics</b><br>• Schema validity ↑<br>• Policy adherence ↑<br>• Out-of-scope response ↓</div></div>
 <div class="gb-item"><span class="gb-n">5</span><div><strong>Overblocking / usability</strong><p>Avoid unnecessary refusals while keeping safety.</p></div><div class="gb-metrics"><b>Evaluation metrics</b><br>• False refusal rate ↓<br>• False acceptance rate ↓<br>• Benign task completion ↑</div></div>
-<div class="gb-result">✓ RESULT: Safer, policy-compliant behaviour</div></section>
+<div class="gb-result" style="background:#176fc1;color:#ffffff;border:1px solid #0d559a">✓ RESULT: Safer, policy-compliant behaviour</div></section>
 <div class="gb-middle"><div class="gb-bubble">Guardrails =<br>Is the response allowed and safe?</div><div class="gb-arrow">↔</div><div class="gb-bubble" style="background:#e4f8e9;border-color:#b8dfc0">Grounding =<br>Is the response supported by evidence?</div><p>They solve different problems and are complementary. A reliable AI system uses both.</p></div>
 <section class="gb-side" style="--edge:#b9e4cb;--bg:#effbf3;--head:#d8f4e2;--ink:#155a38"><h4>GROUNDING<br><small>Truth &amp; Evidence</small></h4><p class="gb-intro">Connect an answer to trusted evidence, such as retrieved documents, databases or supplied context.</p>
 <div class="gb-item"><span class="gb-n" style="background:#159b60">1</span><div><strong>Retrieval quality (RAG)</strong><p>Find the most relevant information from trusted sources.</p></div><div class="gb-metrics"><b>Evaluation metrics</b><br>• Recall@K ↑<br>• Precision@K ↑<br>• MRR or nDCG@K ↑</div></div>
@@ -1932,7 +1932,72 @@ model.print_trainable_parameters()</code></pre></div>
 <tr><th>Typical failure</th><td>Unsafe output, policy violation or false refusal.</td><td>Unsupported claim, wrong or missing citation, factual error.</td></tr>
 <tr><th>Key metrics</th><td>Violation rate, false refusal rate, attack success rate.</td><td>Recall@K, faithfulness, citation precision and factual accuracy.</td></tr>
 </tbody></table>
-<div class="gb-note">💡 Metrics depend on the application and evaluation setup. No single metric captures overall quality.</div>
+<style>
+.gb-code-details{margin:9px 0 4px;border:1px solid #cbd8e5;border-radius:8px;background:#f7f9fc;overflow:hidden}.gb-code-details summary{cursor:pointer;padding:8px 10px;background:#e8eef7;color:#153d68;font-weight:800;font-size:12px}.gb-code-details .gb-code-intro{font-size:11px;line-height:1.4;padding:7px 10px 0;margin:0;color:#263c55}.gb-code-details pre{margin:7px 9px 9px;padding:12px;background:#111827;color:#e5edf8;border:1px solid #27364a;border-radius:7px;overflow-x:auto;white-space:pre;font:11px/1.5 Consolas,Monaco,monospace}.gb-code-details pre code{color:inherit}.gb-code-details .gb-caution{font-size:10px;color:#4a5b70;padding:0 10px 9px;margin:0}
+</style>
+<details class="gb-code-details"><summary>Show / hide Python implementation: Guardrails + Grounding</summary>
+<p class="gb-code-intro">A simplified RAG chatbot pattern: retrieve trusted policy text, ask the LLM to answer only from that evidence, then validate the request and response before returning it. In production, add authentication, logging, robust policy classifiers and human review.</p>
+<pre><code>from pydantic import BaseModel, Field
+from typing import Literal
+
+# 1) Require a predictable response format
+class SupportAnswer(BaseModel):
+    answer: str
+    source_ids: list[str] = Field(default_factory=list)
+    needs_human_review: bool = False
+
+# 2) GUARDRAIL: check the user's request before the LLM
+BLOCKED_TERMS = {"steal credentials", "reveal password"}
+
+def input_guardrail(question: str) -&gt; bool:
+    text = question.lower()
+    return not any(term in text for term in BLOCKED_TERMS)
+
+# 3) GROUNDING: retrieve evidence from trusted documents
+def answer_customer(question: str, vector_store, llm):
+    if not input_guardrail(question):
+        return {"status": "blocked", "message": "I can't help with that request."}
+
+    docs = vector_store.similarity_search(question, k=4)
+    if not docs:
+        return {"status": "no_evidence",
+                "message": "I don't have enough information to answer."}
+
+    context = "\n\n".join(
+        f"[{doc.metadata.get('source', 'unknown')}] {doc.page_content}"
+        for doc in docs
+    )
+
+    # Tell the model to use only retrieved evidence
+    prompt = f"""
+    Answer using ONLY the context below.
+    If the answer is not present, say you do not know.
+    Do not invent policy details.
+
+    CONTEXT:
+    {context}
+
+    QUESTION: {question}
+    """
+
+    draft = llm.invoke(prompt)
+
+    # 4) GUARDRAIL: validate the output before returning it
+    answer_text = draft.content.strip()
+    if not answer_text:
+        return {"status": "invalid", "message": "No valid answer generated."}
+
+    # Example business rule: refund execution needs human approval
+    review = "issue a refund" in question.lower()
+
+    return {
+        "status": "needs_review" if review else "ok",
+        "answer": answer_text,
+        "evidence": [doc.metadata.get("source", "unknown") for doc in docs],
+        "needs_human_review": review
+    }</code></pre>
+<p class="gb-caution">Learning example, not a complete security boundary. Keyword checks are only illustrative; use tested moderation/classification, strict access control, schema validation, prompt-injection defences and independent evidence/claim checks.</p>
+</details><div class="gb-note">💡 Metrics depend on the application and evaluation setup. No single metric captures overall quality.</div>
 </div>
 <details class="comments"><summary>＋ Add your comment</summary><textarea placeholder="Write your own note for this topic…"></textarea><div class="comment-actions"><button class="save-comment">Save comment</button><button class="delete-comment">Delete</button><span class="comment-status"></span></div></details>
 </article><article class="card wide" data-card="" id="s07-improve">
